@@ -7,10 +7,15 @@ No accounts. She types the **family code** once per device. Papá's view asks fo
 ## How it gets online
 
 ```
-push to main  ->  the Publish workflow copies public/ to the "deploy" branch  ->  Hostinger pulls that branch into the subdomain's folder
+push to source  ->  the Publish workflow copies public/ to main  ->  Hostinger pulls main into the subdomain's folder
 ```
 
-The `deploy` branch holds only the site files, at its top level. Nothing has to be built on the server and no secrets are stored in GitHub.
+Two branches, two jobs:
+
+- **`source`** is the project: the app, the tools, the tests, this file. All work happens here.
+- **`main`** is what Hostinger deploys. It holds only the site's files, at its top level, and only the workflow writes to it.
+
+Nothing has to be built on the server and no secrets are stored in GitHub.
 
 ## One-time setup (Hostinger)
 
@@ -23,7 +28,7 @@ The `deploy` branch holds only the site files, at its top level. Nothing has to 
    ```
 
    The two codes must be different. Her saved work will appear in `homeschool-private/days/`.
-3. **Git.** In hPanel's Git integration, connect `KhalsaDev/homeschool`, choose the branch **`deploy`**, and set the deploy directory to the subdomain's folder (not the main site's `public_html`).
+3. **Git.** In hPanel's Git integration, connect `KhalsaDev/homeschool`, branch `main`, and set the deploy directory to the subdomain's folder (not the main site's `public_html`).
 4. **Her phone.** Open the site, type the family code, then add it to the home screen.
 
 Why the private folder: Hostinger replaces the files in the deploy directory on each deploy. The codes and her saved work sit outside that directory, and outside the website, so a deploy cannot touch them and a browser cannot reach them.
@@ -35,7 +40,7 @@ Why the private folder: Hostinger replaces the files in the deploy directory on 
 ```
 edit src/app.html
 python3 tools/build.py      # writes public/index.html and public/version.json
-git commit -am "Wednesday" && git push
+git commit -am "Wednesday" && git push origin source
 ```
 
 Open pages check `version.json` and reload themselves when a new build is live, so nobody has to clear a cache.
@@ -48,7 +53,7 @@ Open pages check `version.json` and reload themselves when a new build is live, 
 | `tools/build.py` | Wraps `src/app.html` into `public/index.html` and stamps the build |
 | `public/` | Exactly what goes on the server |
 | `public/api.php` | Saves and loads one JSON document per school day |
-| `.github/workflows/publish.yml` | Copies `public/` to the `deploy` branch |
+| `.github/workflows/publish.yml` | Copies `public/` to `main` |
 | `tests/` | Playwright walk-throughs of the lessons, and an end-to-end test of the site |
 
 `src/app.html` also runs unchanged as a Claude artifact; there it saves to the artifact's own database instead of `api.php`.

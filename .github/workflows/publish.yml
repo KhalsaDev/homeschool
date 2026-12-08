@@ -1,12 +1,13 @@
 name: Publish
 
-# Copies public/ to the "deploy" branch whenever it changes on main.
-# The web host (Hostinger's Git integration) is connected to that branch and puts it online on every push.
+# The project lives on the "source" branch. This copies its public/ folder to "main" whenever it changes.
+# The web host (Hostinger's Git integration) is connected to main and puts it online on every push,
+# so main holds nothing but the site's files, at its top level.
 # No secrets are needed: the codes and her saved work live on the server, outside the site folder.
 
 on:
   push:
-    branches: [main]
+    branches: [source]
     paths:
       - "public/**"
       - ".github/workflows/publish.yml"
@@ -26,17 +27,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Update the deploy branch
+      - name: Update main, the branch the host deploys
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$remote" deploy >/dev/null 2>&1; then
-            git clone --quiet --depth 1 --branch deploy "$remote" "$RUNNER_TEMP/out"
+          if git ls-remote --exit-code --heads "$remote" main >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch main "$remote" "$RUNNER_TEMP/out"
           else
             mkdir "$RUNNER_TEMP/out"
-            git -C "$RUNNER_TEMP/out" init --quiet --initial-branch deploy
+            git -C "$RUNNER_TEMP/out" init --quiet --initial-branch main
             git -C "$RUNNER_TEMP/out" remote add origin "$remote"
           fi
           # the branch becomes an exact copy of public/ (history is kept, so the host can simply pull)
@@ -48,5 +49,5 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "Nothing changed in public/."; exit 0; fi
           git commit --quiet -m "Site $(tr -d '\n' < version.json) from ${GITHUB_SHA::7}"
-          git push --quiet origin deploy
-          echo "Published $(git rev-parse --short HEAD) to the deploy branch."
+          git push --quiet origin main
+          echo "Published $(git rev-parse --short HEAD) to main."
