@@ -1,0 +1,4 @@
+# Nothing in here is meant to be fetched by a browser.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>

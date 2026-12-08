@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#EEF7F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F2329" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="School Days">
+<title>Ravi's School Days</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>
+/* Layout: a one-screen app. Pick a day, then walk through that day's parts one card at a time. Top bar + progress, the card in the middle, the controls for that card (number pad, choices or a notebook tick) and two arrows at the bottom. One column, max 560px. */
+:root {
+  --bg: #EEF7F8; --card: #FFFFFF; --ink: #17313A; --soft: #5C7780; --line: #CFE3E6;
+  --turq: #0E8FA0; --turq-ink: #FFFFFF; --turq-soft: #D5EEF1;
+  --sun: #F4B321; --sun-soft: #FDF0CC;
+  --good: #1E9E62; --good-soft: #DDF4E8; --oops: #D9632B; --oops-soft: #FBE6DB;
+  --key: #FFFFFF; --key-shadow: #BCD6DA;
+  --display: "Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F2329; --card: #183239; --ink: #EAF6F7; --soft: #9DB9C0; --line: #2B4A52;
+  --turq: #37B8C8; --turq-ink: #072A30; --turq-soft: #1F4850;
+  --sun: #F4B321; --sun-soft: #4A3D14;
+  --good: #49C78B; --good-soft: #17402E; --oops: #F08A55; --oops-soft: #4A2A1A;
+  --key: #213F47; --key-shadow: #0A191D; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F2329; --card: #183239; --ink: #EAF6F7; --soft: #9DB9C0; --line: #2B4A52;
+  --turq: #37B8C8; --turq-ink: #072A30; --turq-soft: #1F4850;
+  --sun: #F4B321; --sun-soft: #4A3D14;
+  --good: #49C78B; --good-soft: #17402E; --oops: #F08A55; --oops-soft: #4A2A1A;
+  --key: #213F47; --key-shadow: #0A191D; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.app { height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.scroll { overflow-y: auto; padding-bottom: 8px; }
+
+/* ---------- lists: days and parts */
+.head { display: flex; align-items: flex-start; gap: 10px; }
+.head h1 { font-size: 2rem; line-height: 1.05; flex: 1; min-width: 0; margin-top: 4px; }
+.pill { border-radius: 999px; background: var(--card); border: 2px solid var(--line); padding: 7px 14px; font-weight: 800; color: var(--soft); white-space: nowrap; }
+.lead { margin: 0; color: var(--soft); font-weight: 700; }
+.rows { display: flex; flex-direction: column; gap: 10px; }
+.rowbtn { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 13px 15px; box-shadow: 0 3px 0 var(--key-shadow); }
+.rowbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-shadow); }
+.rowbtn .n { font-family: var(--display); font-size: 1.35rem; font-weight: 700; flex: 1; min-width: 0; line-height: 1.15; }
+.rowbtn .n small { display: block; font-family: var(--body); font-size: .85rem; font-weight: 700; color: var(--soft); }
+.rowbtn .s { color: var(--soft); font-weight: 800; font-size: .9rem; white-space: nowrap; }
+.rowbtn .go { width: 38px; height: 38px; border-radius: 50%; background: var(--turq); color: var(--turq-ink); display: grid; place-items: center; font-size: 1.15rem; font-weight: 800; flex: none; }
+.rowbtn.done { border-color: var(--good); } .rowbtn.done .go { background: var(--good); }
+.rowbtn.now { border-color: var(--turq); background: var(--turq-soft); }
+.rowbtn.later .go { background: var(--line); color: var(--soft); }
+.sync { font-size: .85rem; font-weight: 700; color: var(--soft); margin: 0; }
+
+/* ---------- the card runner */
+.top { display: flex; align-items: center; gap: 10px; }
+.sq { width: 42px; height: 42px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-size: 1.15rem; font-weight: 800; flex: none; }
+.top .where { flex: 1; min-width: 0; font-weight: 800; color: var(--soft); line-height: 1.15; }
+.top .where b { color: var(--ink); font-family: var(--display); font-size: 1.1rem; }
+.chip { font-weight: 800; background: var(--sun-soft); border-radius: 999px; padding: 5px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chip.low { background: var(--oops-soft); color: var(--oops); }
+.bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; flex: none; }
+.bar i { display: block; height: 100%; width: 0; background: var(--turq); border-radius: 999px; transition: width .25s; }
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 12px; text-align: center; overflow-y: auto; }
+.stage.read { align-items: stretch; justify-content: flex-start; text-align: left; padding: 16px; }
+.ask { font-weight: 800; color: var(--soft); font-size: 1.05rem; text-wrap: balance; }
+.pics { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.pics svg { width: min(28vw, 116px, 15vh); height: auto; flex: none; }
+.pics svg.tap { width: min(52vw, 210px, 27vh); }
+.pics .eqs { font-family: var(--display); font-size: 1.7rem; color: var(--soft); }
+svg .w { fill: transparent; cursor: pointer; } svg .w.on { fill: var(--sun); }
+.sum { font-family: var(--display); font-weight: 700; font-size: clamp(1.8rem, 8.5vw, 2.6rem); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .28em; line-height: 1; font-variant-numeric: tabular-nums; }
+.sum .w, .rev .w { font-size: .5em; color: var(--soft); font-family: var(--body); font-weight: 800; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; gap: .1em; vertical-align: middle; }
+.fr > span, .fr > button { min-width: 1.2em; text-align: center; }
+.fr > hr { width: 100%; border: 0; border-top: .09em solid currentColor; margin: 0; align-self: stretch; }
+.slot { font-family: var(--display); font-weight: 700; font-size: 1em; line-height: 1; min-width: 1.6em; min-height: 1.35em; padding: .08em .22em; border-radius: .28em; border: .07em dashed var(--soft); background: var(--bg); color: var(--ink); }
+.slot.on { border: .09em solid var(--turq); background: var(--turq-soft); }
+.slot.right { border: .09em solid var(--good); background: var(--good-soft); }
+.slot.wrong { border: .09em solid var(--oops); background: var(--oops-soft); }
+.msg { min-height: 1.5em; font-weight: 800; font-size: 1.02rem; text-wrap: balance; }
+.msg.good { color: var(--good); } .msg.oops { color: var(--oops); }
+.prose { font-size: 1.08rem; line-height: 1.55; max-width: 34em; }
+.prose h3 { font-size: 1.3rem; margin-bottom: 6px; }
+.prose p { margin: 0 0 .7em; } .prose b { color: var(--turq); }
+.prose dl { margin: 0; display: grid; gap: 8px; } .prose dt { font-family: var(--display); font-size: 1.15rem; font-weight: 700; } .prose dd { margin: 0; color: var(--soft); font-weight: 700; }
+.prose .box { background: var(--turq-soft); border-radius: 14px; padding: 10px 12px; margin-bottom: .7em; }
+.question { font-family: var(--display); font-size: clamp(1.25rem, 5.6vw, 1.6rem); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.nb { font-size: 1.12rem; line-height: 1.5; font-weight: 700; text-align: left; max-width: 32em; }
+.nb .tag { display: inline-block; background: var(--sun-soft); border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: .85rem; margin-bottom: 8px; }
+.stage.write { align-items: stretch; justify-content: flex-start; text-align: left; padding: 14px; }
+textarea { width: 100%; min-height: 7.5em; flex: none; font: inherit; font-size: 1.1rem; line-height: 1.45; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; resize: vertical; }
+textarea:focus { outline: none; border-color: var(--turq); }
+.model { font-family: var(--display); font-size: 1.35rem; font-weight: 700; background: var(--sun-soft); border-radius: 14px; padding: 10px 12px; line-height: 1.25; }
+.built, .pool { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; width: 100%; }
+.built { min-height: 3.2em; border: 2px dashed var(--line); border-radius: 14px; padding: 8px; align-items: center; }
+.built.col, .pool.col { flex-direction: column; align-items: stretch; }
+.chipb { border-radius: 12px; background: var(--key); border: 2px solid var(--line); box-shadow: 0 2px 0 var(--key-shadow); font-weight: 800; font-size: 1.08rem; padding: 8px 12px; min-width: 2.3em; text-align: center; }
+.built .chipb { background: var(--turq-soft); border-color: var(--turq); }
+.col .chipb { text-align: left; font-size: 1rem; }
+.typed { margin: 4px 0 0; font-weight: 700; border-left: 3px solid var(--turq); padding: 2px 0 2px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.typed small { display: block; color: var(--soft); font-weight: 800; }
+/* ---------- fractions: pictures she changes, then the number sentence under them */
+.figs { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; align-items: flex-start; width: 100%; }
+.unit { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.unit.b { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; }
+.unit.b .cuts { grid-column: 1 / -1; }
+.unit .lab { font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1; display: inline-flex; align-items: center; justify-content: flex-end; gap: .25em; min-width: 2.9em; }
+.unit .lab .op { color: var(--soft); }
+.unit.p { width: 46%; } .unit.p .lab { justify-content: center; min-width: 0; }
+.unit.p svg { width: min(34vw, 128px, 17vh); height: auto; }
+.unit.one { width: 100%; } .unit.one svg { width: min(50vw, 190px, 24vh); height: auto; }
+svg.fbar { width: 100%; max-width: 340px; height: auto; display: block; }
+svg.nl { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+svg.nl.tap { cursor: pointer; }
+.pics svg.fbar, .pics svg.nl { width: 100%; flex: 1 1 auto; }
+.pics .unit.b svg.fbar { flex: none; }
+.cuts { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; font-weight: 800; color: var(--soft); font-size: .88rem; }
+.cuts button { min-width: 40px; height: 38px; border-radius: 12px; background: var(--key); border: 2px solid var(--line); box-shadow: 0 2px 0 var(--key-shadow); font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+.cuts button.on { background: var(--turq); color: var(--turq-ink); border-color: var(--turq); }
+.cuts span { width: 100%; text-align: center; }
+.unit.p .cuts { gap: 4px; } .unit.p .cuts button { min-width: 31px; height: 36px; }
+.nw { white-space: nowrap; }
+.lines { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; align-items: center; font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--good); line-height: 1; }
+.lines > span { display: inline-flex; align-items: center; gap: .3em; }
+.lines small, .eqn small { font-family: var(--body); font-size: .8rem; font-weight: 800; color: var(--soft); }
+.stage.build .sum { font-size: clamp(1.5rem, 7vw, 2.1rem); }
+.stage.build.writing { gap: 7px; } .stage.build.writing .msg:empty { min-height: 0; }
+.stage.build.writing .unit.p svg { width: min(24vw, 96px, 11vh); }
+@media (max-height: 700px) { .stage.build.writing { gap: 5px; padding: 8px 12px; } .stage.build.writing .sum { font-size: 1.45rem; } }
+.figs .prob { font-size: 1.6rem; width: 100%; }
+.peek { border-radius: 999px; background: var(--sun-soft); font-weight: 800; padding: 8px 16px; flex: none; }
+.step { border-top: 2px dashed var(--line); padding-top: 12px; margin-top: 12px; }
+.step:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.eqn { font-family: var(--display); font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: .3em; flex-wrap: wrap; justify-content: center; margin: 6px 0 10px; line-height: 1; }
+.prose .figs, .prose svg.nl { margin-bottom: .7em; }
+.opts button.picked { border-color: var(--turq); background: var(--turq-soft); }
+.opts button .fr, .ask .fr, .question .fr, .nb .fr, .chipb .fr { font-size: .84em; margin: 0 .15em; }
+.rowbtn.lock { opacity: .62; }
+.codein { width: 100%; max-width: 320px; font: inherit; font-family: var(--display); font-size: 1.6rem; font-weight: 700; text-align: center; letter-spacing: .06em; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px; }
+.codein:focus { outline: none; border-color: var(--turq); }
+.shake { animation: shake .3s; } @keyframes shake { 25% { transform: translateX(-7px) } 50% { transform: translateX(7px) } 75% { transform: translateX(-4px) } }
+.pop { animation: pop .3s; } @keyframes pop { 50% { transform: scale(1.08) } }
+@media (prefers-reduced-motion: reduce) { .shake, .pop { animation: none } .bar i { transition: none } }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; flex: none; }
+.pad button { height: clamp(42px, 7vh, 58px); border-radius: 15px; background: var(--key); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--key-shadow); font-family: var(--display); font-size: 1.6rem; font-weight: 700; }
+.pad button:active, .opts button:active, .tick:active, .nav button:active, .wide:active { transform: translateY(2px); }
+.pad .fn { font-size: 1.02rem; font-family: var(--body); font-weight: 800; color: var(--soft); }
+.opts { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.opts button { min-height: 52px; border-radius: 15px; background: var(--key); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--key-shadow); font-weight: 800; font-size: 1.08rem; padding: 8px 14px; text-align: left; }
+.opts button.right { border-color: var(--good); background: var(--good-soft); } .opts button.wrong { border-color: var(--oops); background: var(--oops-soft); }
+.tick { flex: none; min-height: 60px; border-radius: 17px; background: var(--key); border: 2px dashed var(--soft); font-weight: 800; font-size: 1.12rem; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; }
+.tick .bx { width: 30px; height: 30px; border-radius: 9px; border: 3px solid var(--soft); display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+.ticks { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.tick.later { min-height: 50px; font-size: 1rem; color: var(--soft); }
+.tick.later.on { border: 2px solid var(--sun); background: var(--sun-soft); color: var(--ink); } .tick.later.on .bx { border-color: var(--sun); background: var(--sun); color: var(--ink); }
+.tick.on { border: 2px solid var(--good); background: var(--good-soft); } .tick.on .bx { border-color: var(--good); background: var(--good); color: var(--turq-ink); }
+.nav { display: grid; grid-template-columns: 58px 1fr 58px; gap: 8px; flex: none; }
+.nav button { height: 56px; border-radius: 17px; font-weight: 800; }
+.nav .arrow { background: var(--card); border: 2px solid var(--line); font-size: 1.5rem; box-shadow: 0 3px 0 var(--key-shadow); }
+.nav .arrow:disabled, .nav .main:disabled { opacity: .4; }
+.nav .main { background: var(--turq); color: var(--turq-ink); font-family: var(--display); font-size: 1.3rem; box-shadow: 0 3px 0 var(--key-shadow); }
+.nav .main.next { background: var(--good); }
+
+/* ---------- start, results, papá */
+.center { align-items: center; justify-content: center; text-align: center; }
+#vEnd { justify-content: flex-start; padding-top: 14px; }
+.center h1 { font-size: 2.2rem; line-height: 1.05; } .center p { margin: 0; font-weight: 700; color: var(--soft); max-width: 22em; font-size: 1.08rem; }
+.wide { min-height: 56px; width: 100%; border-radius: 17px; background: var(--turq); color: var(--turq-ink); font-family: var(--display); font-size: 1.3rem; font-weight: 700; box-shadow: 0 3px 0 var(--key-shadow); padding: 6px 14px; }
+.wide.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); } .wide.big { min-height: 76px; font-size: 1.8rem; }
+.wide.warn { background: var(--oops-soft); color: var(--oops); border: 2px solid var(--oops); box-shadow: none; font-size: 1rem; min-height: 44px; font-family: var(--body); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.tile { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 6px; text-align: center; }
+.tile b { display: block; font-family: var(--display); font-size: 1.55rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--soft); font-weight: 800; font-size: .8rem; }
+.panel { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; width: 100%; text-align: left; }
+.panel h2 { font-size: 1.15rem; margin-bottom: 4px; } .panel h3 { font-size: 1rem; margin: 10px 0 4px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.panel h3 span { font-family: var(--body); font-size: .82rem; color: var(--soft); font-weight: 800; }
+.rev { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.rev li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 7px; }
+.rev li .q { flex: 1 1 12em; min-width: 0; } .rev li .q.m { font-family: var(--display); font-size: 1.2rem; }
+.tagc { font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--bg); color: var(--soft); white-space: nowrap; }
+.tagc.o { background: var(--oops-soft); color: var(--oops); } .tagc.g { background: var(--good-soft); color: var(--good); }
+.muted { color: var(--soft); font-weight: 700; margin: 0; font-size: .95rem; }
+</style>
+<style>.app{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}</style>
+</head>
+<body>
+<div class="app">
+  <section class="view scroll" id="vHome">
+    <div class="head"><h1>Ravi's School Days</h1><button class="pill" id="btnPapa">Papá</button></div>
+    <p class="lead">Pick today. Start with the warm-up, then follow the path.</p>
+    <div class="rows" id="dayRows"></div>
+    <p class="sync" id="syncNote"></p>
+  </section>
+
+  <section class="view scroll" id="vDay" hidden>
+    <div class="head"><button class="sq" id="dayBack" aria-label="Back to the days">←</button><h1 id="dayTitle">Monday</h1></div>
+    <p class="lead" id="dayLead"></p>
+    <div class="rows" id="secRows"></div>
+  </section>
+
+  <section class="view center" id="vStart" hidden>
+    <h1>Warm-up</h1>
+    <p>30 quick ones. You have <b>5 minutes</b>. The clock starts when you press Start. Type your answer and press Next. After three tries you can move on.</p>
+    <button class="wide big" id="btnStartWarm">Start</button>
+    <button class="wide ghost" id="startBack">Not yet</button>
+  </section>
+
+  <section class="view" id="vRun" hidden>
+    <div class="top">
+      <button class="sq" id="runBack" aria-label="Back to the day">⌂</button>
+      <div class="where"><b id="runTitle">Math</b><br><span id="runCount">1 of 30</span></div>
+      <div class="chip" id="runChip">★ 0</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stage" id="stage"></div>
+    <div class="pad" id="pad" hidden>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button class="fn" data-k="tab" id="keyTab">next box</button><button data-k="0">0</button><button class="fn" data-k="del">⌫ undo</button>
+    </div>
+    <div class="opts" id="opts" hidden></div>
+    <div class="ticks" id="ticks" hidden><button class="tick" id="tick"><span class="bx" id="tickBox"></span><span id="tickLabel">Done in my notebook</span></button><button class="tick later" id="later"><span class="bx" id="laterBox"></span><span>I will come back to this later</span></button></div>
+    <div class="nav">
+      <button class="arrow" id="btnPrev" aria-label="Previous">←</button>
+      <button class="main" id="btnMain">Check</button>
+      <button class="arrow" id="btnNext" aria-label="Next">→</button>
+    </div>
+  </section>
+
+  <section class="view scroll center" id="vEnd" hidden>
+    <h1 id="endTitle">Done!</h1>
+    <p id="endLead"></p>
+    <div class="tiles" id="endTiles"></div>
+    <div class="panel" id="endPanel"><h2>The ones to look at again</h2><ul class="rev" id="endList"></ul></div>
+    <button class="wide" id="endNext">Next</button>
+    <button class="wide ghost" id="endBack">Back to the day</button>
+  </section>
+
+  <section class="view center" id="vGate" hidden>
+    <h1 id="gateTitle">Family code</h1>
+    <p id="gateLead">Type the family code to open your school days.</p>
+    <input class="codein" id="gateIn" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code">
+    <p class="msg" id="gateMsg" aria-live="polite"></p>
+    <button class="wide big" id="gateGo">Open</button>
+    <button class="wide ghost" id="gateBack" hidden>Back</button>
+  </section>
+
+  <section class="view scroll" id="vPapa" hidden>
+    <div class="head"><button class="sq" id="papaBack" aria-label="Back">←</button><h1>For papá</h1></div>
+    <p class="muted" id="papaNote"></p>
+    <div class="rows" id="papaRows"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var WEEK = "w2026-12-07";
+  var BUILD = "20261207-231641";   /* stamped by tools/build.py */
+  var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
+  var WARM_MS = 5 * 60 * 1000;
+  var PATTERN = ["mul","pic","add","div","mul","peq","same","mul","add","eq","div","pic","mul","simp","of","add","peq","same","mul","div","mixed","pic","eq","add","simp","mul","peq","same","div","of"];
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ================= helpers for drawing sums and pizzas ================= */
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function fr(n, d) { return '<span class="fr"><span>' + n + '</span><hr><span>' + d + '</span></span>'; }
+  function slot(i) { return '<button class="slot" data-i="' + i + '" aria-label="answer box"></button>'; }
+  function frSlot(top, bottom) { return '<span class="fr">' + top + '<hr>' + bottom + '</span>'; }
+  function sp(t) { return '<span>' + t + '</span>'; }
+  function eqs(t) { return '<span class="eqs">' + t + '</span>'; }
+  function pie(n, d, orig, tap) {
+    var r = 46, c = 50, out = '<svg viewBox="0 0 100 100"' + (tap ? ' class="tap"' : '') + ' role="img" aria-label="pizza cut into ' + d + ' slices">';
+    function pt(i) { var a = (90 - i * 360 / d) * Math.PI / 180; return [(c + r * Math.cos(a)).toFixed(2), (c - r * Math.sin(a)).toFixed(2)]; }
+    function wedge(i, attrs) { var p = pt(i), q = pt(i + 1); return d === 1 ? '<circle cx="50" cy="50" r="46" ' + attrs + '/>' : '<path d="M50 50 L' + p[0] + ' ' + p[1] + ' A46 46 0 0 1 ' + q[0] + ' ' + q[1] + ' Z" ' + attrs + '/>'; }
+    for (var i = 0; i < d; i++) { if (tap) out += wedge(i, 'class="w' + (i < n ? ' on' : '') + '" data-s="' + i + '"'); else if (i < n) out += wedge(i, 'fill="var(--sun)"'); }
+    for (var j = 0; j < d && d > 1; j++) { var e = pt(j), thick = !orig || (j * orig) % d === 0; out += '<line x1="50" y1="50" x2="' + e[0] + '" y2="' + e[1] + '" stroke="var(--ink)" stroke-width="' + (thick ? 2.4 : 1.1) + '"' + (thick ? '' : ' stroke-dasharray="3 3"') + ' stroke-linecap="round" pointer-events="none"/>'; }
+    return out + '<circle cx="50" cy="50" r="46" fill="none" stroke="var(--ink)" stroke-width="2.6" pointer-events="none"/></svg>';
+  }
+
+  /* ================= fractions: words, bars and number lines ================= */
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function fx(t) { return esc(t).replace(/(\d+)\/(\d+)([.,?!:;]*)/g, function (_, a, b, p) { return p ? '<span class="nw">' + fr(a, b) + p + '</span>' : fr(a, b); }); }
+  function P(s) { return "<p>" + s + "</p>"; }
+  function lcm(a, b) { return a * b / gcd(a, b); }
+  var DN = { 2: "half", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth", 12: "twelfth", 15: "fifteenth", 16: "sixteenth", 18: "eighteenth", 20: "twentieth", 24: "twenty-fourth", 30: "thirtieth" };
+  function pl(d) { return d === 1 ? "wholes" : d === 2 ? "halves" : (DN[d] || d + "th") + "s"; }
+  function words(n, d) { return n + " " + (n !== 1 ? pl(d) : d === 1 ? "whole" : (DN[d] || d + "th")); }
+  /* a bar cut into d equal pieces, n shaded. o.orig: thick lines only at the original cuts · o.n2: a second lot in another colour · o.tap: pieces can be tapped */
+  function bar(n, d, o) {
+    o = o || {}; var h = o.tap ? 40 : 30, pw = 236 / d, out = '<svg viewBox="0 0 240 ' + (h + 4) + '" class="fbar' + (o.tap ? ' tap' : '') + '" role="img" aria-label="bar cut into ' + d + ' equal pieces">';
+    for (var i = 0; i < d; i++) { var at = 'x="' + (2 + i * pw).toFixed(2) + '" y="2" width="' + pw.toFixed(2) + '" height="' + h + '"';
+      if (o.tap) out += '<rect class="w' + (i < n ? ' on' : '') + '" data-s="' + i + '" ' + at + '/>';
+      else if (i < n) out += '<rect ' + at + ' fill="var(--sun)"/>';
+      else if (o.n2 && i < n + o.n2) out += '<rect ' + at + ' fill="var(--turq)" opacity=".6"/>'; }
+    for (var j = 1; j < d; j++) { var thick = !o.orig || (j * o.orig) % d === 0, lx = (2 + j * pw).toFixed(2); out += '<line x1="' + lx + '" y1="2" x2="' + lx + '" y2="' + (h + 2) + '" stroke="var(--ink)" stroke-width="' + (thick ? 2.2 : 1) + '"' + (thick ? '' : ' stroke-dasharray="3 3"') + ' pointer-events="none"/>'; }
+    return out + '<rect x="2" y="2" width="236" height="' + h + '" rx="3" fill="none" stroke="var(--ink)" stroke-width="2.4" pointer-events="none"/></svg>';
+  }
+  /* a number line with a thin bar on top, so a fraction is a place AND a length from 0. o: max, ticks, tap, snap, fill, marks [[value, colour]], labs [[value, top, bottom]] */
+  function nline(o) {
+    o = o || {}; var max = o.max || 1, x0 = 18, L = 264, y = 44, s, k, x, nt = o.ticks || 1, X = function (v) { return x0 + L * v / max; };
+    s = '<svg viewBox="0 0 300 86" class="nl' + (o.tap ? ' tap' : '') + '" data-max="' + max + '" data-snap="' + (o.snap || 0) + '" role="img" aria-label="number line from 0 to ' + max + '">';
+    s += '<rect x="' + x0 + '" y="18" width="' + L + '" height="14" rx="2" fill="none" stroke="var(--soft)" stroke-width="1.2"/>';
+    s += '<rect class="nlfill" x="' + x0 + '" y="18" width="' + (o.fill != null ? (L * o.fill / max).toFixed(2) : 0) + '" height="14" rx="2" fill="var(--sun)"/>';
+    if (o.ticks) for (k = 1; k < nt * max; k++) { x = X(k / nt).toFixed(2); s += '<line x1="' + x + '" y1="18" x2="' + x + '" y2="32" stroke="var(--soft)" stroke-width="1"/>'; }
+    s += '<line x1="' + x0 + '" y1="' + y + '" x2="' + (x0 + L) + '" y2="' + y + '" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>';
+    for (k = 0; k <= nt * max; k++) { x = X(k / nt).toFixed(2); var whole = k % nt === 0; s += '<line x1="' + x + '" y1="' + (y - (whole ? 8 : 5)) + '" x2="' + x + '" y2="' + (y + (whole ? 8 : 5)) + '" stroke="var(--ink)" stroke-width="' + (whole ? 2.4 : 1.4) + '" stroke-linecap="round"/>'; }
+    for (k = 0; k <= max; k++) s += '<text x="' + X(k).toFixed(2) + '" y="69" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + k + '</text>';
+    (o.labs || []).forEach(function (m) { var lx = X(m[0]); s += '<line x1="' + lx.toFixed(2) + '" y1="' + (y - 5) + '" x2="' + lx.toFixed(2) + '" y2="' + (y + 5) + '" stroke="var(--ink)" stroke-width="1.4"/><text x="' + lx.toFixed(2) + '" y="65" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">' + m[1] + '</text><line x1="' + (lx - 6).toFixed(2) + '" y1="68.5" x2="' + (lx + 6).toFixed(2) + '" y2="68.5" stroke="var(--soft)" stroke-width="1.3"/><text x="' + lx.toFixed(2) + '" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">' + m[2] + '</text>'; });
+    (o.marks || []).forEach(function (m) { s += '<circle cx="' + X(m[0]).toFixed(2) + '" cy="' + y + '" r="6.5" fill="var(--' + (m[1] || "turq") + ')" stroke="var(--card)" stroke-width="2"/>'; });
+    s += '<circle class="nlm" cx="-40" cy="' + y + '" r="8" fill="var(--turq)" stroke="var(--card)" stroke-width="2.5"/>';
+    if (o.tap) s += '<rect x="0" y="0" width="300" height="86" fill="transparent"/>';
+    return s + '</svg>';
+  }
+  function unit(labelHtml, svg) { return '<div class="unit b"><span class="lab">' + labelHtml + '</span>' + svg + '</div>'; }
+  function eqn(html) { return '<div class="eqn">' + html + '</div>'; }
+
+  /* ================= card builders ================= */
+  function num(ask, pics, sum, n, ok, ans) { return { k: "num", ask: ask, pics: pics, sum: sum, n: n, ok: ok, ans: ans }; }
+  function shade(ask, given, target, need) { return { k: "shade", ask: ask, given: given, target: target, need: need, ans: fr(given[0], given[1]) + " = " + fr(need, target) }; }
+  function choice(q, options, correct, pre) { return { k: "choice", q: q, options: options, correct: correct, pre: pre || "" }; }
+  function tf(q, truth) { return choice(q, ["True", "False"], truth ? 0 : 1); }
+  function info(html) { return { k: "info", html: html }; }
+  function note(text, tag) { return { k: "note", text: text, tag: tag || "In your notebook" }; }
+  function sameSum(a, c, d, minus, withPics) { var top = minus ? a - c : a + c, op = minus ? "−" : "+";
+    return num(withPics ? "Same-size slices: just count them" : "Now they match. Count them.", withPics ? pie(a, d) + eqs(op) + pie(c, d) : "", fr(a, d) + sp(op) + fr(c, d) + sp("=") + frSlot(slot(0), sp(d)), 1, function (v) { return v[0] === top; }, fr(a, d) + " " + op + " " + fr(c, d) + " = " + fr(top, d)); }
+
+  /* ================= the warm-up: 30 owned skills, the same set on every device ================= */
+  function buildWarm(dayIndex) {
+    var R = rng(20261207 + dayIndex * 7919), seen = {};
+    function ri(a, b) { return a + Math.floor(R() * (b - a + 1)); }
+    function pick(list, tag) { for (var k = 0; k < 60; k++) { var x = list[Math.floor(R() * list.length)], key = tag + JSON.stringify(x); if (!seen[key]) { seen[key] = 1; return x; } } return list[0]; }
+    function fresh(tag, make) { for (var k = 0; k < 60; k++) { var x = make(), key = tag + JSON.stringify(x); if (!seen[key]) { seen[key] = 1; return x; } } return make(); }
+    var M = {
+      mul: function () { var v = fresh("mul", function () { return [ri(3, 12), ri(3, 9)]; }); return num("Times", "", sp(v[0]) + sp("×") + sp(v[1]) + sp("=") + slot(0), 1, function (a) { return a[0] === v[0] * v[1]; }, v[0] + " × " + v[1] + " = " + v[0] * v[1]); },
+      div: function () { var v = fresh("div", function () { return [ri(3, 9), ri(3, 12)]; }); return num("Divide", "", sp(v[0] * v[1]) + sp("÷") + sp(v[0]) + sp("=") + slot(0), 1, function (a) { return a[0] === v[1]; }, v[0] * v[1] + " ÷ " + v[0] + " = " + v[1]); },
+      add: function () { var plus = R() < 0.5, v = fresh("add", function () { return plus ? [ri(18, 68), ri(13, 29)] : [ri(52, 99), ri(12, 45)]; }), res = plus ? v[0] + v[1] : v[0] - v[1];
+        return num(plus ? "Add" : "Take away", "", sp(v[0]) + sp(plus ? "+" : "−") + sp(v[1]) + sp("=") + slot(0), 1, function (a) { return a[0] === res; }, v[0] + (plus ? " + " : " − ") + v[1] + " = " + res); },
+      pic: function () { var v = fresh("pic", function () { var d = [2, 3, 4, 6, 8][ri(0, 4)]; return [ri(1, d - 1), d]; });
+        return num("What fraction of the pizza is shaded?", pie(v[0], v[1]), frSlot(slot(0), slot(1)), 2, function (a) { return a[1] > 0 && a[0] * v[1] === v[0] * a[1]; }, fr(v[0], v[1])); },
+      peq: function () { var v = pick([[1, 2, 2], [1, 2, 3], [1, 2, 4], [1, 3, 2], [1, 4, 2], [2, 3, 2], [3, 4, 2], [1, 3, 4], [1, 4, 3], [1, 2, 6]], "peq"), D = v[1] * v[2], N = v[0] * v[2];
+        return num("Same amount of pizza, smaller slices. Count them!", pie(v[0], v[1]) + eqs("=") + pie(N, D, v[1]), fr(v[0], v[1]) + sp("=") + frSlot(slot(0), sp(D)), 1, function (a) { return a[0] === N; }, fr(v[0], v[1]) + " = " + fr(N, D)); },
+      eq: function () { var v = pick([[1, 2, 5], [2, 3, 3], [3, 4, 3], [1, 3, 5], [2, 5, 2], [1, 4, 5], [3, 5, 2], [5, 6, 2]], "eq"), D = v[1] * v[2], N = v[0] * v[2];
+        return num("Same amount, new name", "", fr(v[0], v[1]) + sp("=") + frSlot(slot(0), sp(D)), 1, function (a) { return a[0] === N; }, fr(v[0], v[1]) + " = " + fr(N, D)); },
+      simp: function () { var v = pick([[2, 4], [3, 6], [4, 6], [6, 8], [5, 10], [9, 12], [6, 9], [8, 10], [4, 12], [10, 15], [4, 8], [2, 6]], "simp"), g = gcd(v[0], v[1]);
+        return num("Make it as simple as you can", "", fr(v[0], v[1]) + sp("=") + frSlot(slot(0), slot(1)), 2, function (a) { return a[0] === v[0] / g && a[1] === v[1] / g; }, fr(v[0], v[1]) + " = " + fr(v[0] / g, v[1] / g)); },
+      same: function () { var plus = R() < 0.6, v = fresh("same", function () { var d = [5, 6, 7, 8, 9, 10, 12][ri(0, 6)]; if (plus) { var x = ri(1, d - 2); return [x, ri(1, d - 1 - x), d]; } var y = ri(3, d - 1); return [y, ri(1, y - 1), d]; }), top = plus ? v[0] + v[1] : v[0] - v[1];
+        return num("Same-size slices: just count them", "", fr(v[0], v[2]) + sp(plus ? "+" : "−") + fr(v[1], v[2]) + sp("=") + frSlot(slot(0), slot(1)), 2, function (a) { return a[1] > 0 && a[0] * v[2] === top * a[1]; }, fr(v[0], v[2]) + (plus ? " + " : " − ") + fr(v[1], v[2]) + " = " + fr(top, v[2])); },
+      mixed: function () { var v = pick([[5, 2], [7, 2], [7, 3], [8, 3], [9, 4], [11, 4], [11, 5], [7, 4], [10, 3], [9, 2]], "mixed"), w = Math.floor(v[0] / v[1]), r = v[0] % v[1];
+        return num("How many whole ones, and how much left over?", "", fr(v[0], v[1]) + sp("=") + slot(0) + '<span class="w">and</span>' + frSlot(slot(1), sp(v[1])), 2, function (a) { return a[0] === w && a[1] === r; }, fr(v[0], v[1]) + " = " + w + ' <span class="w">and</span> ' + fr(r, v[1])); },
+      of: function () { var v = pick([[1, 2, 18], [1, 3, 21], [2, 3, 12], [1, 4, 20], [3, 4, 12], [1, 5, 30], [2, 5, 20], [3, 4, 24], [2, 3, 18], [1, 6, 42]], "of"), res = v[0] * v[2] / v[1];
+        return num("A fraction of a number", "", fr(v[0], v[1]) + '<span class="w">of</span>' + sp(v[2]) + sp("=") + slot(0), 1, function (a) { return a[0] === res; }, fr(v[0], v[1]) + ' <span class="w">of</span> ' + v[2] + " = " + res); }
+    };
+    return PATTERN.map(function (t) { return M[t](); });
+  }
+
+  /* ================= the lessons ================= */
+  function monday() {
+    var P = function (s) { return "<p>" + s + "</p>"; };
+    return [
+      { id: "math", title: "Math", sub: "Fractions you can see", cards: [
+        info('<div class="prose"><h3>Slices have to match</h3>' + P("You can only count slices together when they are <b>the same size</b>.") + P("Half a pizza and a quarter of a pizza are different sizes. So first cut the half into quarters. It is still the same amount of pizza, with a new name.") + '<div class="pics">' + pie(1, 2) + eqs("=") + pie(2, 4, 2) + '</div>' + P("Today you will tap the slices to shade them. Thick lines are the old cuts. Dotted lines are the new cuts.") + '</div>'),
+        shade("Shade the SAME amount as the first pizza. Tap the slices.", [1, 2], 4, 2),
+        shade("Same amount again, in sixths.", [1, 2], 6, 3),
+        shade("One third. Shade the same amount in sixths.", [1, 3], 6, 2),
+        shade("Three quarters, in eighths.", [3, 4], 8, 6),
+        shade("One third, in twelfths. Count carefully!", [1, 3], 12, 4),
+        sameSum(1, 2, 4, false, true), sameSum(2, 3, 6, false, true), sameSum(5, 2, 8, true, true),
+        info('<div class="prose"><h3>Only ONE pizza needs new cuts</h3><div class="pics">' + pie(1, 2) + eqs("+") + pie(1, 4) + '</div>' + P("The half is the bigger slice. Cut only the half, so it matches the quarters. The quarter does not change.") + '</div>'),
+        shade("1/2 + 1/4: first turn the half into quarters.", [1, 2], 4, 2), sameSum(2, 1, 4, false, false),
+        shade("1/2 + 1/6: turn the half into sixths.", [1, 2], 6, 3), sameSum(3, 1, 6, false, false),
+        shade("1/3 + 1/6: turn the third into sixths.", [1, 3], 6, 2), sameSum(2, 1, 6, false, false),
+        shade("3/4 − 1/2: turn the half into quarters.", [1, 2], 4, 2), sameSum(3, 2, 4, true, false),
+        info('<div class="prose"><h3>Sometimes BOTH pizzas need new cuts</h3><div class="pics">' + pie(1, 2) + eqs("+") + pie(1, 3) + '</div>' + P("Halves cannot be made into thirds. Thirds cannot be made into halves. So cut <b>both</b> into sixths.") + '</div>'),
+        shade("1/2 + 1/3: the half, in sixths.", [1, 2], 6, 3), shade("1/2 + 1/3: now the third, in sixths.", [1, 3], 6, 2), sameSum(3, 2, 6, false, false),
+        choice("A friend says 1/2 + 1/4 = 2/6. Look at the pizzas. Is 2/6 bigger or smaller than the 1/2 she started with?", ["Smaller, so it cannot be right", "Bigger", "Exactly the same"], 0, '<div class="pics">' + pie(1, 2) + eqs("+") + pie(1, 4) + eqs("=") + pie(2, 6) + '</div>'),
+        choice("Before I add two fractions, their slices must be…", ["the same size", "the same colour", "different sizes"], 0),
+        note("Draw 1/2 + 1/3 as two pizzas. Cut both into sixths, shade them, and write the sum with its answer.")
+      ] },
+      { id: "vocab", title: "Vocabulary", sub: "Eight words about air", cards: [
+        info('<div class="prose"><h3>My eight words</h3><dl><dt>invisible</dt><dd>cannot be seen</dd><dt>gas</dt><dd>something like air, with no shape of its own, that spreads to fill a space</dd><dt>pressure</dt><dd>a steady push on something</dd><dt>weight</dt><dd>how heavy something is</dd><dt>squeeze</dt><dd>to press something into a smaller space</dd><dt>expand</dt><dd>to get bigger and take up more room</dd><dt>oxygen</dt><dd>the gas in air that we need to breathe</dd><dt>atmosphere</dt><dd>the blanket of air all around the Earth</dd></dl></div>'),
+        choice("Which word means: cannot be seen?", ["invisible", "expand", "weight", "oxygen"], 0),
+        choice("Which word means: a steady push on something?", ["gas", "pressure", "atmosphere", "squeeze"], 1),
+        choice("Which word means: to get bigger and take up more room?", ["squeeze", "weight", "expand", "invisible"], 2),
+        choice("The blanket of air all around the Earth is the…", ["oxygen", "pressure", "gas", "atmosphere"], 3),
+        choice("The gas in air that we need to breathe is…", ["oxygen", "weight", "atmosphere", "pressure"], 0),
+        choice("To press something into a smaller space is to…", ["expand", "squeeze", "weigh", "breathe"], 1),
+        note("Write each of the eight words. Cover it and write it again from memory. Then write one sentence each with: pressure, invisible, expand.")
+      ] },
+      { id: "sci", title: "Reading and Science", sub: "Air is not nothing", cards: [
+        info('<div class="prose"><h3>Air is not nothing</h3>' + P("Wave your hand in front of your face. You feel something push back. That something is <b>air</b>.") + P("Air is <b>invisible</b>, so it is easy to think an empty glass has nothing in it. But the glass is full, right to the top. It is full of air.") + P("Air is a mixture of <b>gases</b>. About four fifths of it is a gas called nitrogen. About one fifth is <b>oxygen</b>, the part your body uses every time you breathe.") + '</div>'),
+        info('<div class="prose"><h3>Air takes up space</h3>' + P("Push an upside-down glass straight down into a bowl of water. The water does not rush in and fill it. Why not? The glass is already full of air, and two things cannot be in the same place at once.") + P("Air also has <b>weight</b>. It is very light, but there is a lot of it. The air in your bedroom weighs about as much as you do.") + '</div>'),
+        info('<div class="prose"><h3>Air pushes</h3>' + P("All the air above you, kilometres of it, presses down. This push is called air <b>pressure</b>. It presses on you from every side, all the time. You do not feel it because your body pushes back just as hard.") + P("Climb a high mountain and there is less air above you, so the pressure is lower. That is why your ears pop on a mountain road, and why each breath up there holds a little less oxygen.") + P("Air can be <b>squeezed</b>, too. A bicycle pump squeezes a lot of air into a small tyre. When you let it out, the air <b>expands</b> again.") + '</div>'),
+        choice("Why does an empty glass only LOOK empty?", ["It is full of air, which is invisible", "It is full of water", "There is truly nothing in it"], 0),
+        choice("About how much of the air is oxygen?", ["one fifth", "four fifths", "one half"], 0),
+        choice("Why does water not fill an upside-down glass pushed into a bowl?", ["The glass is already full of air", "The glass is too small", "Water cannot go up"], 0),
+        tf("Air has weight.", true), tf("Air only pushes down, never sideways.", false), tf("On a high mountain there is more air above you.", false), tf("Air can be squeezed into a smaller space.", true),
+        note("Answer in full sentences: 1) How do you know air takes up space? 2) Why do your ears pop on a mountain road?"),
+        note("Put a dry ball of paper in the bottom of a glass. Turn the glass upside down and push it STRAIGHT down into a bowl of water. Lift it straight out. Is the paper wet? Then try it again, tilting the glass under the water. What comes out?", "Experiment"),
+        note("Scientist's notebook, Air entry 1: my question · what I did · what I saw · what I think it means. Draw the glass with the air inside.")
+      ] },
+      { id: "copy", title: "Copy of the day", sub: "Best handwriting", cards: [
+        note("Copy this twice in your best handwriting, then circle the two hardest words: “Air is all around me. I cannot see it, but it is something.”")
+      ] },
+      { id: "gram", title: "Grammar and Writing", sub: "Instructions in order", cards: [
+        info('<div class="prose"><h3>Order words</h3>' + P("Good instructions tell the reader <b>when</b> to do each step. Use order words: <b>First</b>, <b>Next</b>, <b>Then</b>, <b>After that</b>, <b>Finally</b>.") + P("Each step also starts with a command word that says what to do: <b>Put</b>, <b>Turn</b>, <b>Push</b>, <b>Lift</b>, <b>Look</b>.") + '<div class="box">First, put the paper in the glass. Next, turn the glass upside down. Then push it straight down. Finally, lift it out and look.</div></div>'),
+        choice("Which word should start the LAST step?", ["Finally", "First", "Next"], 0),
+        choice("Which sentence is a command?", ["Push the glass straight down.", "The glass was pushed down.", "I like pushing the glass."], 0),
+        choice("Choose the best order word: “______, fill the bowl with water.” (It is step 1.)", ["Finally", "First", "After that"], 1),
+        choice("Which steps are in the right order?", ["First fill the bowl. Next push the glass in. Finally lift it out.", "Finally fill the bowl. First lift the glass out. Next push it in.", "Next lift it out. Finally fill the bowl. First push it in."], 0),
+        note("Write instructions: “How to prove that air takes up space.” A title, a list of what you need, at least five numbered steps that each start with an order word and a command word, and one sentence saying what will happen.", "Writing")
+      ] },
+      { id: "geo", title: "Geography", sub: "State 7: Nevada", cards: [
+        info('<div class="prose"><h3>Nevada</h3>' + P("West of Utah and Arizona is <b>Nevada</b>, the driest state in the whole country. Almost all of it is desert, with long rows of mountains running north to south and wide, flat valleys between them.") + P("The capital is <b>Carson City</b>, a small town. The biggest city, by far, is <b>Las Vegas</b>, in the south. About three million people live in Nevada, and most of them live in or near Las Vegas.") + P("Its nickname is the <b>Silver State</b>. In 1859 miners found a huge amount of silver there, and thousands of people rushed in.") + '</div>'),
+        info('<div class="prose"><h3>Water in a dry land</h3>' + P("Nevada became the 36th state on 31 October 1864.") + P("On its border with Arizona is the <b>Hoover Dam</b>, a giant wall of concrete across the Colorado River. Behind it the river has backed up into Lake Mead, which gives water and electricity to millions of people in the desert.") + P("In most of Nevada the rivers never reach the sea. They run into low valleys and dry up, leaving salt behind, like the lake in Utah.") + P("Its neighbours are Oregon and Idaho to the north, Utah to the east, Arizona to the south-east and California to the west. The state animal is the desert bighorn sheep.") + '</div>'),
+        choice("What is the capital of Nevada?", ["Las Vegas", "Carson City", "Salt Lake City"], 1),
+        choice("Why is Nevada called the Silver State?", ["Miners found a lot of silver there", "Its flag is silver", "Its mountains look silver"], 0),
+        choice("Which river does the Hoover Dam hold back?", ["the Rio Grande", "the Colorado River", "the Mississippi"], 1),
+        tf("Nevada is the driest state.", true), tf("Most people in Nevada live near Carson City.", false), tf("California is to the west of Nevada.", true),
+        note("Draw Nevada next to Utah and Arizona. It looks like a tall block with its bottom corner cut to a point. Mark Carson City with a star, Las Vegas with a dot, and the Hoover Dam on the Colorado River. Write the neighbours around it. This is page 7 of your Book of the States.")
+      ] },
+      { id: "esp", title: "Español", sub: "No toques: decir que NO", cards: [
+        info('<div class="prose"><h3>Mandatos con «no»</h3>' + P("Para decirle a un amigo lo que NO tiene que hacer, el verbo cambia la vocal del final:") + '<div class="box">Verbos en <b>-ar</b> → <b>-es</b>: tocar → <b>no toques</b> · hablar → <b>no hables</b><br>Verbos en <b>-er, -ir</b> → <b>-as</b>: correr → <b>no corras</b> · abrir → <b>no abras</b></div>' + P("Tres rebeldes: poner → <b>no pongas</b> · hacer → <b>no hagas</b> · ir → <b>no vayas</b>.") + P("Lee: «Empuja el vaso recto. No inclines el vaso. No toques el papel. No corras con el agua.»") + '</div>'),
+        choice("¿Cuál es correcto?", ["No tocas el vaso.", "No toques el vaso.", "No toca el vaso."], 1),
+        choice("¿Cuál es correcto?", ["No corras en la cocina.", "No corres en la cocina.", "No corre en la cocina."], 0),
+        choice("abrir → No ______ la ventana.", ["abres", "abre", "abras"], 2),
+        choice("poner → No ______ el vaso ahí.", ["pongas", "pones", "pon"], 0),
+        choice("hablar → No ______ tan fuerte.", ["hablas", "hables", "habla"], 1),
+        note("Escribe cinco reglas para hacer un experimento con agua. Cada una empieza con «No…» (No mojes…, No corras…, No pongas…).", "En tu cuaderno")
+      ] },
+      { id: "end", title: "To finish", sub: "Two quiet jobs", cards: [
+        note("Read your storybook for 15 to 20 minutes. Write the page numbers you read.", "Quiet job 1"),
+        note("Draw the upside-down glass experiment in your notebook, with the air labelled.", "Quiet job 2")
+      ] }
+    ];
+  }
+  /* ---------- Tuesday: a long on-screen day, no notebook needed ---------- */
+  function type(q, min, tag) { return { k: "type", q: q, min: min, tag: tag || "Type your answer" }; }
+  function copy(text) { return { k: "copy", text: text }; }
+  function ordr(q, items, pre) { return { k: "order", q: q, items: items, pre: pre || "" }; }
+  function spell(word, hint) { return { k: "spell", q: hint, items: word.toUpperCase().split("") }; }
+  function recut(a, b, c, d, minus) { var x = a * d / b; return [shade(a + "/" + b + (minus ? " − " : " + ") + c + "/" + d + ": first turn " + a + "/" + b + " into slices that match.", [a, b], d, x), sameSum(x, c, d, minus, false)]; }
+  function recutFirst(a, b, c, d) { var x = c * b / d; return [shade(a + "/" + b + " − " + c + "/" + d + ": turn " + c + "/" + d + " into slices that match.", [c, d], b, x), sameSum(a, x, b, true, false)]; }
+  function both(a, b, c, d, L, minus) { var x = a * L / b, y = c * L / d, op = minus ? " − " : " + "; return [shade(a + "/" + b + op + c + "/" + d + ": the first one, in " + L + " slices.", [a, b], L, x), shade(a + "/" + b + op + c + "/" + d + ": now the second one, in " + L + " slices.", [c, d], L, y), sameSum(x, y, L, minus, false)]; }
+  function bigger(a, b, c, d, L) { var x = a * L / b, y = c * L / d; return choice("Which is the bigger amount? Look at the pizzas.", [a + "/" + b, c + "/" + d], x > y ? 0 : 1, '<div class="pics">' + pie(x, L, b) + eqs("or") + pie(y, L, d) + '</div>'); }
+  function shadeAns(a, c, d, minus) { var top = minus ? a - c : a + c, op = minus ? "−" : "+"; return { k: "shade", ask: minus ? "Shade what is LEFT after taking away." : "Shade the ANSWER: how much pizza altogether?", pre: '<div class="pics">' + pie(a, d) + eqs(op) + pie(c, d) + '</div>', target: d, need: top, ans: fr(a, d) + " " + op + " " + fr(c, d) + " = " + fr(top, d) }; }
+  function nw(a, op, b) { var r = op === "×" ? a * b : op === "+" ? a + b : op === "−" ? a - b : a / b; return num(op === "×" ? "Times" : op === "÷" ? "Divide" : op === "+" ? "Add" : "Take away", "", sp(a) + sp(op) + sp(b) + sp("=") + slot(0), 1, function (v) { return v[0] === r; }, a + " " + op + " " + b + " = " + r); }
+  function hole(first, a, op, r) { var x = op === "×" ? r / a : op === "+" ? r - a : first ? r * a : a / r; return num("Find the missing number", "", (first ? slot(0) + sp(op) + sp(a) : sp(a) + sp(op) + slot(0)) + sp("=") + sp(r), 1, function (v) { return v[0] === x; }, (first ? x + " " + op + " " + a : a + " " + op + " " + x) + " = " + r); }
+  /* ================= the fractions ladder =================
+     A short check finds her step. Every step runs the same way: watch one worked example, do some WITH a picture she changes herself
+     (and write every number sentence), do some with the picture hidden behind a button, then ten proof questions with no picture.
+     Eight of the ten right first time opens the next step. Pictures are mixed on purpose: bars, pizzas and the number line. */
+  function G(c) { c.g = 1; return c; }
+  function onStep(r, c) { c.r = r; return c; }
+  function peek(c, html) { c.peek = html; return c; }
+  function steps(title, list) { return { k: "steps", title: title, steps: list }; }
+  function tell(text) { return { k: "note", text: text, tag: "Say it out loud", tick: "I explained it" }; }
+  function doneLine(html, w) { return '<span>' + html + (w ? ' <small>' + w + '</small>' : '') + '</span>'; }
+  function B(ask, fig, write, ans) { return { k: "build", ask: ask, fig: fig, write: write || [], ans: ans }; }
+  function est(q, a) { return choice(q, ["less than 1/2", "between 1/2 and 1", "more than 1"], a); }
+  function cmp(a, b, c, d, q) { return choice(q || "Which is bigger?", [a + "/" + b, c + "/" + d], a * d > c * b ? 0 : 1); }
+  function eqv(a, b, D, ask) { var N = a * D / b; return num(ask || "Same amount, new name.", "", fr(a, b) + sp("=") + frSlot(slot(0), sp(D)), 1, function (v) { return v[0] === N; }, fr(a, b) + " = " + fr(N, D)); }
+  function eqvD(a, b, N) { var D = b * N / a; return num("Same amount, new name. Find the bottom number.", "", fr(a, b) + sp("=") + frSlot(sp(N), slot(0)), 1, function (v) { return v[0] === D; }, fr(a, b) + " = " + fr(N, D)); }
+  function sym(a, b, c, d, minus, ask) { var L = lcm(b, d), op = minus ? "−" : "+", top = minus ? a * L / b - c * L / d : a * L / b + c * L / d;
+    return num(ask || "Work it out.", "", fr(a, b) + sp(op) + fr(c, d) + sp("=") + frSlot(slot(0), slot(1)), 2, function (v) { return v[1] > 0 && v[0] * L === top * v[1]; }, fr(a, b) + " " + op + " " + fr(c, d) + " = " + fr(top, L)); }
+  function namePhase(ask, a, b, N, D) { return { ask: ask, sum: fr(a, b) + sp("=") + frSlot(slot(0), slot(1)), n: 2, sol: [N, D], hint: "Top: count the yellow pieces. Bottom: count ALL the pieces.", done: function (v) { return doneLine(fr(a, b) + " = " + fr(v[0], v[1]), words(v[0], v[1])); } }; }
+  function sumPhase(ask, n1, n2, L, minus) { var top = minus ? n1 - n2 : n1 + n2, op = minus ? "−" : "+";
+    return { ask: ask, sum: fr(n1, L) + sp(op) + fr(n2, L) + sp("=") + frSlot(slot(0), slot(1)), n: 2, sol: [top, L],
+      hint: function (v) { return v[1] !== L ? "The pieces are still " + pl(L) + ". The bottom number stays " + L + "." : "Count the " + pl(L) + " again."; },
+      done: function (v) { return doneLine(fr(n1, L) + " " + op + " " + fr(n2, L) + " = " + fr(v[0], v[1]), words(v[0], v[1])); } }; }
+  /* tap a place on the number line */
+  function lineQ(n, d, o) { o = o || {};
+    return B(o.ask || "Tap where " + n + "/" + d + " is on the line.", { t: "line", n: n, d: d, max: o.max || 1, ticks: o.ticks || 0, snap: o.snap || 0, tol: o.tol || 0.07, labs: o.labs, marks: o.marks }, o.write, fr(n, d) + ' <span class="w">on the line</span>'); }
+  /* cut one shape smaller, then write its new name */
+  function cutName(shape, a, b, o) { o = o || {}; var k0 = o.k || (o.total ? o.total / b : 2);
+    return B(o.ask || "Cut every piece into smaller equal pieces. Then press Next.", { t: "cut", shape: shape, A: [a, b], need: o.k ? { k: o.k } : o.total ? { total: o.total } : "any", sol: [k0] },
+      function (S) { var k = S.k[0]; return [namePhase("Same amount, new name. Write it.", a, b, a * k, b * k)]; }, fr(a, b) + " = " + fr(a * k0, b * k0)); }
+  /* two shapes with different pieces: she cuts until they match, writes each new name, then the sum */
+  function cutSum(shape, a, b, c, d, minus, ask) { var L = lcm(b, d), op = minus ? "−" : "+", top = minus ? a * L / b - c * L / d : a * L / b + c * L / d;
+    return B(ask || "The pieces are different sizes. Cut until they are the SAME size. Then press Next.", { t: "cut", shape: shape, A: [a, b], B: [c, d], op: op, need: "match", sol: [L / b, L / d] },
+      function (S) { var k1 = S.k[0], k2 = S.k[1], M = b * k1, out = [];
+        if (k1 > 1) out.push(namePhase("Write the new name for " + a + "/" + b + ".", a, b, a * k1, M));
+        if (k2 > 1) out.push(namePhase("Write the new name for " + c + "/" + d + ".", c, d, c * k2, M));
+        out.push(sumPhase("Now they match. " + (minus ? "Take away." : "Count them together."), a * k1, c * k2, M, minus)); return out; },
+      fr(a, b) + " " + op + " " + fr(c, d) + " = " + fr(top, L)); }
+  /* same-size pieces: shade the answer, then write the sum */
+  function shadeSum(shape, a, c, d, minus) { var top = minus ? a - c : a + c, op = minus ? "−" : "+", isPie = shape === "pie";
+    var pre = isPie ? '<div class="pics">' + pie(a, d) + eqs(op) + pie(c, d) + '</div>' : unit(fr(a, d), bar(a, d)) + unit('<span class="op">' + op + '</span>' + fr(c, d), bar(c, d));
+    return B(minus ? "Take " + c + "/" + d + " away from " + a + "/" + d + ". Shade what is LEFT." : "Shade the answer: " + a + "/" + d + " and " + c + "/" + d + " together.",
+      { t: "shade", shape: shape, d: d, need: top, pre: pre, done: isPie ? null : (minus ? bar(top, d) : bar(a, d, { n2: c })) },
+      [sumPhase("Now write it in numbers.", a, c, d, minus)], fr(a, d) + " " + op + " " + fr(c, d) + " = " + fr(top, d)); }
+  /* no picture to change: she writes each new name, then the sum. With withPeek the picture hides behind a button, and using it is recorded. */
+  function writeSum(a, b, c, d, minus, withPeek) {
+    var L = lcm(b, d), op = minus ? "−" : "+", A = a * L / b, C = c * L / d, top = minus ? A - C : A + C, both = b !== L && d !== L, phs = [];
+    function same(v, n0, d0) { return v[1] > 0 && v[0] * d0 === n0 * v[1]; }
+    function ren(n0, d0, other, second) {
+      return { n: 2, sum: fr(n0, d0) + sp("=") + frSlot(slot(0), slot(1)),
+        ask: !both ? "Give " + n0 + "/" + d0 + " a new name, so its pieces match the other one." : second ? "Now " + n0 + "/" + d0 + ". Use the same pieces." : "Give " + n0 + "/" + d0 + " a new name. Pick pieces that BOTH can be cut into.",
+        sol: function (wv) { var M = second ? wv[0][1] : L; return [n0 * M / d0, M]; },
+        ok: function (v, wv) { return same(v, n0, d0) && (!both ? v[1] === other : second ? v[1] === wv[0][1] : v[1] % other === 0); },
+        hint: function (v, wv) { if (!same(v, n0, d0)) return "That is not the same amount as " + n0 + "/" + d0 + ". Times the top and the bottom by the same number."; return !both ? "Make them " + pl(other) + ", to match the other one." : second ? "Use the same pieces as before: " + pl(wv[0][1]) + "." : "Those pieces cannot match " + pl(other) + ". Try " + pl(L) + "."; },
+        done: function (v) { return doneLine(fr(n0, d0) + " = " + fr(v[0], v[1]), words(v[0], v[1])); } }; }
+    if (b !== L) phs.push(ren(a, b, d, false));
+    if (d !== L) phs.push(ren(c, d, b, both));
+    function M(wv) { return both ? wv[0][1] : L; }
+    if (b !== L || d !== L) phs.push({ n: 2, ask: "Now they match. " + (minus ? "Take away." : "Add."),
+      sum: function (wv) { var m = M(wv); return fr(a * m / b, m) + sp(op) + fr(c * m / d, m) + sp("=") + frSlot(slot(0), slot(1)); },
+      sol: function (wv) { var m = M(wv); return [top * m / L, m]; },
+      ok: function (v) { return v[1] > 0 && v[0] * L === top * v[1]; },
+      hint: function (v, wv) { var m = M(wv); return v[1] !== m ? "The pieces are " + pl(m) + ". The bottom number stays " + m + "." : "Count the " + pl(m) + " again."; },
+      done: function (v, wv) { var m = M(wv); return doneLine(fr(a * m / b, m) + " " + op + " " + fr(c * m / d, m) + " = " + fr(v[0], v[1]), words(v[0], v[1])); } });
+    return B("", { t: withPeek ? "peek" : "show", head: fr(a, b) + sp(op) + fr(c, d), html: withPeek ? unit(fr(a, b), bar(A, L, { orig: b })) + unit('<span class="op">' + op + '</span>' + fr(c, d), bar(C, L, { orig: d })) : "" }, phs, fr(a, b) + " " + op + " " + fr(c, d) + " = " + fr(top, L));
+  }
+
+  function fractionSecs() {
+    var U = unit, three = ["Nothing. They match already.", "One needs a new name.", "Both need new names."];
+    function figs(h) { return '<div class="figs">' + h + '</div>'; }
+    function two(a, b, c, d) { return U(fr(a, b), bar(a, b)) + U(fr(c, d), bar(c, d)); }
+    function same(a, c, d, minus) { return sym(a, d, c, d, minus, "Same-size pieces. Count them."); }
+    return [
+      { id: "place", title: "Fractions check", sub: "14 questions to find your step", fx: true, oneTry: true, place: true, cards: [
+        info('<div class="prose"><h3>Where should we start?</h3>' + P("This is <b>not</b> a test to pass. It shows which fractions step is the right one for you.") + P("You get <b>one try</b> at each question, and it will not tell you if you were right. Just do your best.") + P("If you really do not know one, press the → arrow twice to skip it. That is fine. It helps us find your step.") + '</div>'),
+        onStep(1, choice("Which is bigger?", ["1/6", "1/8", "They are the same"], 0)),
+        onStep(1, choice("Which is bigger?", ["3/8", "1/2", "They are the same"], 1)),
+        onStep(1, lineQ(3, 4, { tol: 0.09 })),
+        onStep(2, eqv(1, 3, 12, "Fill in the box.")),
+        onStep(2, eqv(3, 4, 8, "Fill in the box.")),
+        onStep(2, choice("Which is the same amount as 2/3?", ["4/5", "4/6", "3/4"], 1)),
+        onStep(3, sym(2, 8, 3, 8, false)),
+        onStep(3, sym(7, 10, 4, 10, true)),
+        onStep(4, sym(1, 2, 1, 4, false)),
+        onStep(4, sym(5, 6, 1, 3, true)),
+        onStep(5, sym(1, 2, 1, 3, false)),
+        onStep(5, sym(3, 4, 2, 3, true)),
+        onStep(6, est("Do not work it out. 3/5 + 1/4 is…", 1)),
+        onStep(6, choice("A friend says 1/3 + 1/4 = 2/7. Is that right?", ["Yes. Add the tops and add the bottoms.", "No. The answer has to be bigger than 1/3.", "No. The answer is 2/12."], 1))
+      ] },
+
+      { id: "fra", rung: 1, fx: true, title: "Step 1 · How big is it?", sub: "Fractions on the number line", cards: [
+        steps("A fraction is a number", [
+          P("Every fraction has <b>a place on the number line</b>.") + nline({ ticks: 4 }) + P("Here the space from 0 to 1 is cut into <b>4 equal pieces</b>. Each piece is 1 fourth."),
+          nline({ ticks: 4, fill: 3 / 4, marks: [[3 / 4]] }) + eqn(fr(3, 4) + '<small>3 fourths</small>') + P("Count 3 pieces from 0. That is where 3 fourths lives. The yellow bar shows how big it is."),
+          P("The <b>bottom number</b> is the NAME of the pieces: fourths.") + P("The <b>top number</b> COUNTS them: 3 of them.") + figs(U(fr(1, 4), bar(1, 4)) + U(fr(1, 8), bar(1, 8))) + P("More cuts make <b>smaller</b> pieces. So 1 eighth is smaller than 1 fourth, even though 8 is bigger than 4.")
+        ]),
+        lineQ(3, 4, { ticks: 4, snap: 4, ask: "Tap where 3/4 is. Count the pieces from 0." }),
+        lineQ(5, 6, { ticks: 6, snap: 6, ask: "This line is cut into sixths. Tap 5/6." }),
+        num("What number is at the blue dot? Count the pieces.", nline({ ticks: 5, marks: [[2 / 5]] }), frSlot(slot(0), slot(1)), 2, function (v) { return v[0] === 2 && v[1] === 5; }, fr(2, 5)),
+        choice("Which piece is bigger?", ["1/6", "1/8"], 0, figs(two(1, 6, 1, 8))),
+        choice("8 is bigger than 6. So why is 1/8 SMALLER than 1/6?", ["Cutting into more pieces makes each piece smaller.", "Because 8 comes after 6.", "It is not smaller."], 0),
+        choice("Which is more pizza?", ["1/3", "1/4"], 0, '<div class="pics">' + pie(1, 3) + eqs("or") + pie(1, 4) + '</div>'),
+        lineQ(1, 2, { ask: "No marks this time. Tap where 1/2 is." }),
+        lineQ(1, 4, { ask: "Tap where you think 1/4 is. It is half of a half.", tol: 0.08, labs: [[0.5, 1, 2]] }),
+        peek(cmp(2, 5, 4, 5), two(2, 5, 4, 5)),
+        peek(cmp(3, 4, 3, 8), two(3, 4, 3, 8)),
+        peek(choice("5/8 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 2), nline({ ticks: 8, fill: 5 / 8, labs: [[0.5, 1, 2]] })),
+        lineQ(2, 3, { ask: "Tap where 2/3 is.", tol: 0.08 }),
+        G(cmp(1, 5, 1, 9)), G(cmp(5, 6, 3, 6)), G(lineQ(5, 8, { ticks: 8, snap: 8 })), G(lineQ(1, 3, { tol: 0.08 })),
+        G(num("What fraction of the pizza is shaded?", pie(3, 8), frSlot(slot(0), slot(1)), 2, function (v) { return v[1] > 0 && v[0] * 8 === 3 * v[1]; }, fr(3, 8))),
+        G(choice("3/7 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 0)),
+        G(choice("Which is closest to 1?", ["1/2", "7/8", "3/5"], 1)),
+        G(cmp(2, 3, 2, 7)),
+        G(choice("4/4 is the same as…", ["1 whole", "4 wholes", "1/4"], 0)),
+        G(ordr("Put them in order. Smallest first.", ["1/8", "1/4", "1/2", "3/4"])),
+        note("Draw a number line from 0 to 1, as long as your hand. Mark 1/2, then 1/4 and 3/4, then 1/8. Write each one as a fraction and in words (like “3 fourths”)."),
+        tell("Tell papá, or the grown-up with you: why is 1/8 SMALLER than 1/6, when 8 is bigger than 6? Draw two bars to show it. (Grown-up: ask “why?” once, and let her finish before you help.)")
+      ] },
+
+      { id: "frb", rung: 2, fx: true, title: "Step 2 · Same amount, new name", sub: "Cut it smaller, write the new name", cards: [
+        steps("Same amount, new name", [
+          figs(U(fr(1, 3), bar(1, 3))) + nline({ ticks: 3, fill: 1 / 3, marks: [[1 / 3]] }) + P("Here is 1 third: one piece out of three."),
+          P("Now cut <b>every</b> piece into 4 smaller pieces.") + figs(U(fr(4, 12), bar(4, 12, { orig: 3 }))) + nline({ ticks: 12, fill: 1 / 3, marks: [[1 / 3]] }) + P("The yellow part did not grow or shrink. The dot did not move. It is <b>the same amount</b>, with a new name."),
+          eqn(fr(1, 3) + "=" + fr(4, 12)) + P("Each piece became 4 pieces. So there are 4 times as many yellow pieces (1 × 4 = 4), and 4 times as many pieces in all (3 × 4 = 12).")
+        ]),
+        cutName("bar", 1, 2, { ask: "Here is 1/2. Cut every piece into smaller pieces, any way you like. Then press Next." }),
+        cutName("pie", 2, 3, { k: 2, ask: "Here is 2/3 of a pizza. Cut every slice in 2. Then press Next." }),
+        cutName("bar", 3, 4, { total: 12, ask: "Here is 3/4. Cut it so there are 12 pieces in all. Then press Next." }),
+        choice("You cut each third into 4 pieces and got 4/12. Why is that the same amount as 1/3?", ["The yellow part did not change. It is only cut into smaller pieces.", "Because 4 and 12 are bigger numbers.", "It is not the same amount."], 0, figs(U(fr(1, 3), bar(1, 3)) + U(fr(4, 12), bar(4, 12, { orig: 3 })))),
+        num("The dot is at 1/2. The line is cut into eighths. How many eighths is that?", nline({ ticks: 8, fill: 0.5, marks: [[0.5]] }), fr(1, 2) + sp("=") + frSlot(slot(0), sp(8)), 1, function (v) { return v[0] === 4; }, fr(1, 2) + " = " + fr(4, 8)),
+        num("The dot is at 2/3. Count the sixths.", nline({ ticks: 6, fill: 2 / 3, marks: [[2 / 3]] }), fr(2, 3) + sp("=") + frSlot(slot(0), sp(6)), 1, function (v) { return v[0] === 4; }, fr(2, 3) + " = " + fr(4, 6)),
+        cutName("pie", 1, 4, { total: 12, ask: "Here is 1/4 of a pizza. Cut it so there are 12 slices in all. Then press Next." }),
+        peek(eqv(1, 4, 8), U(fr(1, 4), bar(1, 4)) + U(fr("?", 8), bar(2, 8, { orig: 4 }))),
+        peek(eqv(2, 3, 9), U(fr(2, 3), bar(2, 3)) + U(fr("?", 9), bar(6, 9, { orig: 3 }))),
+        peek(eqv(3, 5, 10), U(fr(3, 5), bar(3, 5)) + U(fr("?", 10), bar(6, 10, { orig: 5 }))),
+        peek(choice("Which is the same amount as 3/4?", ["6/8", "4/5", "3/8"], 0), U(fr(3, 4), bar(3, 4)) + U(fr(6, 8), bar(6, 8)) + U(fr(4, 5), bar(4, 5)) + U(fr(3, 8), bar(3, 8))),
+        G(eqv(1, 2, 6)), G(eqv(1, 3, 12)), G(eqv(3, 4, 8)), G(eqv(2, 5, 10)), G(eqvD(2, 3, 8)),
+        G(choice("Which is the same amount as 2/3?", ["4/5", "4/6", "3/4"], 1)),
+        G(choice("Sam says 1/2 = 3/4, because he added 2 to the top and 2 to the bottom. Is he right?", ["No. 3/4 is more than 1/2. Adding does not keep the amount the same.", "Yes. He did the same thing to the top and the bottom.", "No. It should be 3/5."], 0)),
+        G(num("Go the other way: bigger pieces.", "", fr(6, 8) + sp("=") + frSlot(slot(0), sp(4)), 1, function (v) { return v[0] === 3; }, fr(6, 8) + " = " + fr(3, 4))),
+        G(eqv(5, 6, 12)), G(cmp(1, 4, 1, 3)),
+        note("Draw a bar. Cut it into 3 pieces and shade 2. Now cut every piece in half. Write the number sentence: 2/3 = ?/?. Do it again: start with 3/4 and cut every piece into 3."),
+        tell("Show papá, or the grown-up with you, with a drawing: why are 1/2 and 4/8 the same amount? Say what happens to the NUMBER of pieces and to the SIZE of the pieces when you cut.")
+      ] },
+
+      { id: "frc", rung: 3, fx: true, title: "Step 3 · Same-size pieces", sub: "Count them together", cards: [
+        steps("Same-size pieces: just count", [
+          P("2 eighths and 3 eighths. The pieces are <b>the same size</b>, so you can count them together, like 2 apples and 3 apples.") + figs(U("", bar(2, 8, { n2: 3 }))),
+          eqn(fr(2, 8) + "+" + fr(3, 8) + "=" + fr(5, 8)) + P("2 eighths + 3 eighths = <b>5 eighths</b>."),
+          P("Look at the bottom number. It did <b>not</b> change. The pieces are still eighths. Only the top number counts.") + nline({ ticks: 8, fill: 5 / 8, marks: [[2 / 8, "oops"], [5 / 8]] }) + P("On the line: start at 2 eighths, jump 3 more eighths, land on 5 eighths.")
+        ]),
+        shadeSum("bar", 2, 3, 6, false),
+        lineQ(7, 8, { ticks: 8, snap: 8, marks: [[3 / 8, "oops"]], ask: "The orange dot is at 3/8. Jump 4 more eighths. Tap where you land.", write: [sumPhase("Write the jump as a sum.", 3, 4, 8, false)] }),
+        shadeSum("pie", 5, 2, 6, true),
+        choice("Ana says 2/8 + 3/8 = 5/16. What went wrong?", ["She added the bottom numbers. The pieces are still eighths.", "Nothing. She is right.", "She should have got 6/8."], 0, figs(U("", bar(2, 8, { n2: 3 })))),
+        num("Say it in words.", "", '<span class="w">3 tenths + 4 tenths =</span>' + slot(0) + '<span class="w">tenths</span>', 1, function (v) { return v[0] === 7; }, '<span class="w">3 tenths + 4 tenths = 7 tenths</span>'),
+        shadeSum("bar", 3, 4, 10, false),
+        peek(same(1, 3, 5), U("", bar(1, 5, { n2: 3 }))),
+        peek(same(7, 2, 9, true), U(fr(7, 9), bar(7, 9)) + U('<span class="op">−</span>' + fr(2, 9), bar(2, 9))),
+        peek(same(3, 4, 10), U("", bar(3, 10, { n2: 4 }))),
+        peek(same(5, 3, 8), U("", bar(5, 8, { n2: 3 }))),
+        G(same(2, 3, 7)), G(same(5, 1, 9, true)), G(same(4, 5, 10)), G(same(7, 4, 8, true)), G(same(3, 5, 12)),
+        G(choice("3/5 + 1/5 = ?", ["4/10", "4/5", "3/25"], 1)),
+        G(choice("Leo says 4/9 + 2/9 = 6/18. Is he right?", ["No. The pieces are still ninths, so it is 6/9.", "Yes. He is right.", "No. It is 8/9."], 0)),
+        G(num("Find the missing number.", "", frSlot(slot(0), sp(6)) + sp("+") + fr(1, 6) + sp("=") + fr(5, 6), 1, function (v) { return v[0] === 4; }, fr(4, 6) + " + " + fr(1, 6) + " = " + fr(5, 6))),
+        G(eqv(2, 3, 6)),
+        G(choice("Do not work it out exactly. 4/7 + 2/7 is…", ["less than 1", "exactly 1", "more than 1"], 0)),
+        note("Draw a bar cut into 8. Show 3/8 + 2/8 with two colours and write the sum. Then draw 6/8 − 4/8 and write it."),
+        tell("Tell papá, or the grown-up with you: why is 2/8 + 3/8 equal to 5/8 and NOT 5/16?")
+      ] },
+
+      { id: "frd", rung: 4, fx: true, title: "Step 4 · One needs a new name", sub: "Make one match the other", cards: [
+        steps("When the pieces do not match", [
+          figs(U(fr(1, 2), bar(1, 2)) + U('<span class="op">+</span>' + fr(1, 4), bar(1, 4))) + P("A half and a fourth are <b>different sizes</b>. You cannot count them together yet. 1 piece and 1 piece is 2… but 2 of <i>what</i>?"),
+          P("Cut the half in 2. Now it is made of fourths.") + figs(U(fr(2, 4), bar(2, 4, { orig: 2 })) + U('<span class="op">+</span>' + fr(1, 4), bar(1, 4))) + eqn(fr(1, 2) + "=" + fr(2, 4)),
+          eqn(fr(2, 4) + "+" + fr(1, 4) + "=" + fr(3, 4)) + P("Now both are fourths, so count them: 3 fourths."),
+          nline({ ticks: 4, fill: 3 / 4, marks: [[0.5, "oops"], [0.75]] }) + P("Check it: 3 fourths is bigger than the half you started with. Adding made it bigger. That makes sense.")
+        ]),
+        est("1/2 + 1/4. Do not work it out yet. The answer will be…", 1),
+        cutSum("bar", 1, 2, 1, 4),
+        cutSum("pie", 1, 3, 1, 6),
+        choice("For 1/3 + 1/6, which one needed new cuts?", ["The third. It can be cut into sixths.", "The sixth. It can be cut into thirds.", "Neither of them."], 0),
+        cutSum("bar", 3, 4, 1, 8, true),
+        cutSum("bar", 1, 2, 3, 10),
+        writeSum(1, 2, 1, 8, false, true), writeSum(2, 3, 1, 6, false, true), writeSum(3, 4, 3, 8, true, true), writeSum(1, 2, 1, 10, true, true),
+        G(est("Do not work it out. 1/2 + 3/8 is…", 1)), G(sym(1, 2, 3, 8)), G(sym(1, 3, 1, 6)), G(sym(3, 4, 1, 2, true)), G(sym(2, 5, 3, 10)), G(sym(5, 6, 1, 2, true)), G(sym(1, 4, 5, 12)),
+        G(choice("Mia says 1/2 + 1/4 = 2/6. Is she right?", ["No. 2/6 is smaller than 1/2, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 2 + 4 = 6.", "No. It is 2/8."], 0)),
+        G(sym(7, 8, 1, 4, true)), G(eqv(3, 4, 12)),
+        note("Draw 1/2 + 1/4 with two bars. Cut the half into fourths. Write all the number sentences: 1/2 = 2/4, then 2/4 + 1/4 = 3/4. Then do 2/3 + 1/6 the same way."),
+        tell("Explain 1/2 + 1/4 to papá, or the grown-up with you, with a drawing. They will ask: why can't you just say “1 piece and 1 piece is 2 pieces”?")
+      ] },
+
+      { id: "fre", rung: 5, fx: true, title: "Step 5 · Both need new names", sub: "Cut both until they match", cards: [
+        steps("When both need new cuts", [
+          figs(U(fr(1, 2), bar(1, 2)) + U('<span class="op">+</span>' + fr(1, 3), bar(1, 3))) + P("Halves cannot be made into thirds. Thirds cannot be made into halves. So <b>both</b> need new cuts."),
+          P("Cut each half in 3. Cut each third in 2. Now both are sixths.") + figs(U(fr(3, 6), bar(3, 6, { orig: 2 })) + U('<span class="op">+</span>' + fr(2, 6), bar(2, 6, { orig: 3 }))),
+          eqn(fr(3, 6) + "+" + fr(2, 6) + "=" + fr(5, 6)) + P("A handy trick: cut each one by the <b>other one's bottom number</b>. Halves in 3, thirds in 2."),
+          nline({ ticks: 6, fill: 5 / 6, labs: [[0.5, 1, 2]], marks: [[5 / 6]] }) + P("Check it: 5 sixths is more than a half and less than 1. A half and a bit more. That makes sense.")
+        ]),
+        est("1/3 + 1/4. Do not work it out yet. The answer will be…", 1),
+        cutSum("bar", 1, 3, 1, 4),
+        choice("Can adding make a number SMALLER than what you started with?", ["No. So 2/7 must be wrong.", "Yes. That is fine."], 0, nline({ marks: [[2 / 7, "oops"], [1 / 3]] }) + '<div class="ask">' + fx("Sam says 1/3 + 1/4 = 2/7. The orange dot is 2/7. The blue dot is 1/3.") + '</div>'),
+        cutSum("pie", 1, 2, 1, 3),
+        cutSum("bar", 2, 3, 1, 4),
+        cutSum("bar", 3, 4, 2, 3, true),
+        choice("For 1/3 + 1/4 you made twelfths. Why twelfths?", ["Thirds and fourths can BOTH be cut into twelfths.", "Because 12 is a big number.", "Because 3 + 4 = 12."], 0),
+        writeSum(1, 2, 1, 5, false, true), writeSum(2, 3, 1, 2, true, true), writeSum(1, 4, 2, 3, false, true), writeSum(3, 5, 1, 3, true, true),
+        G(est("Do not work it out. 2/3 + 1/4 is…", 1)), G(sym(2, 3, 1, 4)), G(sym(1, 2, 1, 3)), G(sym(3, 4, 1, 3, true)), G(sym(1, 2, 2, 5, true)), G(sym(1, 4, 1, 6)),
+        G(choice("Leo says 1/2 + 1/3 = 2/5. Is he right?", ["No. 2/5 is smaller than 1/2, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 2 + 3 = 5.", "No. It is 1/6."], 0)),
+        G(sym(2, 5, 1, 2)), G(sym(5, 6, 3, 4, true)), G(sym(3, 8, 1, 2)),
+        note("Draw 1/3 + 1/4 with two bars. Cut both until the pieces match. Write every number sentence. Then do 3/4 − 2/3 the same way."),
+        tell("Explain to papá, or the grown-up with you: why is 1/3 + 1/4 NOT 2/7? Use a drawing or a number line.")
+      ] },
+
+      { id: "frf", rung: 6, fx: true, title: "Step 6 · No pictures", sub: "Guess first, then work it out", cards: [
+        steps("Three questions, every time", [
+          P("<b>1. About how big will the answer be?</b> Less than a half? Nearly 1? More than 1?"),
+          P("<b>2. Are the pieces the same size?</b> If not, give one or both a new name so they match."),
+          P("<b>3. Count the pieces.</b> Then look back: does the answer fit your guess?") + eqn(fr(3, 4) + "+" + fr(1, 2) + "=" + fr(3, 4) + "+" + fr(2, 4) + "=" + fr(5, 4)) + nline({ max: 2, ticks: 4, fill: 5 / 4, marks: [[5 / 4]] }) + P("5 fourths is more than 1 whole. That is fine: 4 fourths make 1, and there is 1 fourth more.")
+        ]),
+        choice("3/8 + 2/8: what do the pieces need?", three, 0),
+        choice("2/3 + 1/6: what do the pieces need?", three, 1),
+        choice("1/4 + 2/5: what do the pieces need?", three, 2),
+        writeSum(1, 4, 2, 5, false, false),
+        writeSum(3, 4, 1, 2, false, false),
+        lineQ(5, 4, { max: 2, ticks: 4, snap: 4, ask: "3/4 + 1/2 = 5/4. Tap 5/4 on the line. It is past 1!" }),
+        choice("Zuni says 2/3 + 3/4 = 5/7. Is 5/7 a sensible answer?", ["No. Each one is more than 1/2, so together they are more than 1.", "Yes. It looks fine."], 0),
+        writeSum(2, 3, 3, 4, false, false),
+        G(est("Do not work it out. 5/6 + 1/2 is…", 2)), G(sym(5, 6, 1, 2)), G(sym(4, 9, 2, 9)), G(sym(7, 10, 2, 5, true)), G(sym(1, 3, 2, 5)),
+        G(choice("Ana says 3/4 − 1/3 = 2/1. Is that sensible?", ["No. Taking away must leave LESS than 3/4.", "Yes. 3 − 1 = 2 and 4 − 3 = 1."], 0)),
+        G(sym(3, 4, 1, 3, true)), G(sym(1, 6, 3, 4)), G(sym(9, 10, 1, 2, true)),
+        G(choice("Which sum is MORE than 1?", ["1/4 + 1/3", "2/3 + 1/2", "1/8 + 1/2"], 1)),
+        note("Write and solve, showing every step: 2/3 + 1/4, then 5/6 − 1/2, then 3/4 + 2/3. Before each one, write your guess: less than 1/2, between 1/2 and 1, or more than 1."),
+        tell("Teach papá, or the grown-up with you, the three questions to ask before adding fractions. Use 3/4 + 1/2 as your example.")
+      ] }
+    ];
+  }
+
+  /* ---------- Tuesday opens by pulling Monday back out of memory (prompted questions, so she can succeed) ---------- */
+  function recallMonday() {
+    return { id: "recall", title: "Remember Monday?", sub: "13 quick questions from memory", cards: [
+      info('<div class="prose"><h3>What stuck?</h3>' + P("These are about <b>yesterday's</b> lessons, and two from before. Answer from memory. No looking back!") + P("It is fine to miss some. Pulling things out of your memory is what makes them stay.") + '</div>'),
+      choice("About how much of the air is oxygen?", ["one half", "one fifth", "four fifths", "all of it"], 1),
+      choice("You push an upside-down glass straight down into water, and the paper inside stays dry. What does that show?", ["Air has no weight", "Air takes up space", "Water cannot go up"], 1),
+      choice("Why do your ears pop on a high mountain road?", ["There is less air above you, so the pressure is lower", "There is more air above you, so the pressure is higher", "The air up there has no oxygen"], 0),
+      tf("Air weighs nothing at all.", false),
+      spell("invisible", "Spell the word that means: cannot be seen"),
+      choice("To press something into a smaller space is to ______ it.", ["expand", "weigh", "squeeze"], 2),
+      choice("What is the capital of Nevada?", ["Las Vegas", "Carson City", "Reno", "Salt Lake City"], 1),
+      choice("Nevada's nickname is the ______ State.", ["Golden", "Silver", "Sunshine", "Desert"], 1),
+      choice("Which state is to the WEST of Nevada?", ["Utah", "Arizona", "California"], 2),
+      choice("tocar → No ______ el vaso.", ["tocas", "toques", "toca"], 1),
+      choice("correr → No ______ en la casa.", ["corras", "corres", "corre"], 0),
+      choice("From before: what is the capital of Utah?", ["Denver", "Phoenix", "Salt Lake City", "Santa Fe"], 2),
+      choice("From before: which state has Santa Fe as its capital?", ["Arizona", "New Mexico", "Colorado", "Texas"], 1)
+    ] };
+  }
+
+  function tuesday() {
+    var P = function (s) { return "<p>" + s + "</p>"; }, flat = function (a) { return [].concat.apply([], a); };
+    return [recallMonday()].concat(fractionSecs(), [
+      { id: "nums", title: "Number workout", sub: "Big numbers, no fractions", cards: [
+        nw(34, "×", 6), nw(27, "×", 8), nw(45, "×", 7), nw(63, "×", 4), nw(348, "+", 275), nw(506, "+", 387), nw(721, "−", 358), nw(900, "−", 467),
+        nw(96, "÷", 8), nw(84, "÷", 6), nw(135, "÷", 5), nw(144, "÷", 9), hole(true, 7, "×", 56), hole(false, 9, "×", 72), hole(true, 6, "÷", 7), hole(false, 45, "+", 100),
+        nw(58, "×", 3), nw(76, "×", 5), nw(612, "−", 245), nw(168, "÷", 7)
+      ] },
+      { id: "vocab", title: "Vocabulary", sub: "Spell and use the eight words", cards: [
+        info('<div class="prose"><h3>Yesterday\'s eight words</h3><dl><dt>invisible</dt><dd>cannot be seen</dd><dt>gas</dt><dd>something like air that spreads to fill a space</dd><dt>pressure</dt><dd>a steady push on something</dd><dt>weight</dt><dd>how heavy something is</dd><dt>squeeze</dt><dd>to press into a smaller space</dd><dt>expand</dt><dd>to get bigger and take up more room</dd><dt>oxygen</dt><dd>the gas in air that we breathe</dd><dt>atmosphere</dt><dd>the blanket of air around the Earth</dd></dl>' + P("Look at each spelling carefully. Next you will build them from letters.") + '</div>'),
+        spell("gas", "Spell the word: something like air that spreads to fill a space"), spell("weight", "Spell the word: how heavy something is"), spell("expand", "Spell the word: to get bigger and take up more room"),
+        spell("oxygen", "Spell the word: the gas in air that we breathe"), spell("squeeze", "Spell the word: to press into a smaller space"), spell("pressure", "Spell the word: a steady push on something"),
+        spell("invisible", "Spell the word: cannot be seen"), spell("atmosphere", "Spell the word: the blanket of air around the Earth"),
+        choice("A balloon gets bigger when you blow into it. It will…", ["expand", "squeeze", "weigh"], 0),
+        choice("You cannot see air because it is…", ["heavy", "invisible", "oxygen"], 1),
+        choice("A pump can ______ a lot of air into a small tyre.", ["expand", "breathe", "squeeze"], 2),
+        choice("Fish, people and dogs all need ______ to live.", ["oxygen", "pressure", "weight"], 0),
+        choice("A scale tells you your…", ["atmosphere", "weight", "gas"], 1),
+        choice("Rockets fly up through the ______ into space.", ["pressure", "squeeze", "atmosphere"], 2),
+        ordr("Put the words in order to make a sentence.", ["Air", "is", "invisible,", "but", "it", "has", "weight."]),
+        ordr("Put the words in order to make a sentence.", ["The", "balloon", "will", "expand", "when", "the", "air", "gets", "warm."]),
+        note("Write each of the eight words once from memory. Then write two sentences of your own: use “pressure” in one and “oxygen” in the other.")
+      ] },
+      { id: "sci", title: "Reading and Science", sub: "Zuni and the heavy nothing", cards: [
+        info('<div class="prose"><h3>Zuni and the heavy nothing</h3>' + P("“Air is nothing,” said Zuni. “I can put my hand right through it.”") + P("Ravi did not argue. She tied two empty balloons to the ends of a ruler and hung the ruler from a string, so it balanced like a see-saw.") + P("Then she untied one balloon, blew it up as big as she could, and tied it back in the same place.") + P("Slowly, the side with the full balloon dipped down.") + '</div>'),
+        info('<div class="prose">' + P("Zuni’s three eyes followed it. “You put nothing in, and it got heavier.”") + P("“I put <b>air</b> in,” said Ravi. “I squeezed a lot of it into a small space. Air has <b>weight</b>. That side has more air, so that side is heavier.”") + P("“Then why does all this air not crush me?” asked Zuni, looking up nervously.") + P("“It presses on you from every side at once, and you press back just as hard. That push is called <b>pressure</b>.”") + '</div>'),
+        info('<div class="prose">' + P("Next Ravi stretched an empty balloon over the neck of a bottle and stood the bottle in a bowl of hot water.") + P("The balloon twitched. Then it stood up and began to fill, with nobody blowing.") + P("“The air inside got warm,” said Ravi. “Warm air <b>expands</b>. It spreads out and needs more room, so it pushed up into the balloon.”") + P("She moved the bottle into cold water. The balloon sagged and went flat again. “Cold air shrinks.”") + '</div>'),
+        info('<div class="prose">' + P("“When air spreads out, the same amount takes up more space,” Ravi went on, “so it is lighter than the cool air around it. Light things float up. <b>Warm air rises.</b>”") + P("“Rises?” said Zuni. “Could it lift something?”") + P("Ravi pointed out of the window. Far away, a hot-air balloon hung in the morning sky. “A burner heats the air inside. The warm air is lighter, so the whole balloon floats up, basket, people and all.”") + P("Zuni pressed her face to the glass. “I came here in a ship that cost ten thousand moons,” she said, “and you people fly with warm nothing.”") + '</div>'),
+        choice("What did Zuni say about air at the start?", ["It is nothing", "It is heavy", "It is hot"], 0),
+        choice("Why did the side with the full balloon dip down?", ["The balloon was bigger", "It had more air in it, and air has weight", "Ravi pushed it"], 1),
+        choice("Why does the air not crush us?", ["There is very little air", "Air has no weight", "It presses from every side and we press back"], 2),
+        choice("What happened to the balloon on the bottle in HOT water?", ["It filled up", "It popped", "Nothing"], 0),
+        choice("Why did it fill up?", ["Water got into it", "The warm air expanded and needed more room", "Ravi blew into it"], 1),
+        choice("What happened in COLD water?", ["It grew even more", "It floated away", "It went flat again"], 2),
+        tf("Warm air is lighter than the cool air around it.", true), tf("Warm air sinks.", false), tf("A hot-air balloon flies because a burner heats the air inside.", true), tf("Blowing up a balloon makes it lighter.", false),
+        ordr("Put Ravi's bottle experiment in order.", ["Stretch a balloon over a bottle.", "Stand the bottle in hot water.", "The balloon fills up.", "Move the bottle to cold water.", "The balloon goes flat."]),
+        note("In your own words: why did the balloon on the bottle fill up by itself?"),
+        note("What do you think Zuni means by “you people fly with warm nothing”? Is she right that it is nothing?"),
+        note("With a grown-up, try the bottle and balloon at home: hot water, then cold water. Tick this when you have tried it, or leave it for later.", "Experiment at home")
+      ] },
+      { id: "copy", title: "Copy of the day", sub: "Best handwriting", cards: [
+        note("Copy these two sentences twice each in your best handwriting: “Warm air spreads out and rises.” “Air is invisible, but it has weight.”")
+      ] },
+      { id: "gram", title: "Grammar and Writing", sub: "Words that say how", cards: [
+        info('<div class="prose"><h3>Words that say HOW</h3>' + P("An <b>adverb</b> tells how something is done. Most end in <b>-ly</b>: slow → slow<b>ly</b>, careful → careful<b>ly</b>, gentle → gent<b>ly</b>, easy → eas<b>ily</b>.") + P("In instructions, adverbs help the reader do it right:") + '<div class="box">Blow up the balloon <b>slowly</b>. Tie it <b>tightly</b>. Hang it <b>carefully</b> from the ruler.</div></div>'),
+        choice("Blow up the balloon ______.", ["slow", "slowly", "slowness"], 1),
+        choice("Tie the string ______.", ["tightly", "tight-ish", "tighter"], 0),
+        choice("careful → ?", ["carefuly", "carefull", "carefully"], 2),
+        choice("easy → ?", ["easily", "easyly", "easly"], 0),
+        choice("gentle → ?", ["gentlely", "gently", "gentley"], 1),
+        choice("Which sentence is a command?", ["The balloon was tied to the ruler.", "Tie the balloon to the ruler.", "I tied the balloon to the ruler."], 1),
+        choice("Which word starts the LAST step?", ["First", "Next", "Finally"], 2),
+        ordr("Put the instructions in order.", ["First, tie two empty balloons to a ruler.", "Next, hang the ruler so it balances.", "Then blow up one balloon and tie it back.", "Finally, watch which side dips down."]),
+        ordr("Put the words in order to make a command.", ["Hang", "the", "ruler", "carefully", "from", "a", "string."]),
+        note("Write instructions: “How to show that air has weight.” A title, what you need, and at least four numbered steps. Start each step with an order word (First, Next, Then, Finally) and use two adverbs.", "Writing")
+      ] },
+      { id: "geo", title: "Geography", sub: "State 8: California", cards: [
+        info('<div class="prose"><h3>California</h3>' + P("West of Nevada and Arizona, all the way to the Pacific Ocean, is <b>California</b>. More people live there than in any other state: about 39 million.") + P("The capital is <b>Sacramento</b>. The biggest city is <b>Los Angeles</b>. San Francisco is famous for its red bridge, the Golden Gate.") + P("California is the <b>Golden State</b>. In 1848 gold was found in a river there, and people rushed in from all over the world. Two years later, in 1850, it became the 31st state.") + '</div>'),
+        info('<div class="prose"><h3>Highest, lowest, tallest</h3>' + P("California holds some records. <b>Mount Whitney</b>, about 4,400 metres, is the highest mountain in the United States outside Alaska.") + P("Not far away is <b>Death Valley</b>, the lowest and hottest place in North America. Its floor is below the level of the sea.") + P("On the foggy north coast grow the <b>redwoods</b>, the tallest trees on Earth, some over 110 metres. Remember how a tree lifts water? These lift it higher than any other.") + '</div>'),
+        info('<div class="prose"><h3>Farms and earthquakes</h3>' + P("Down the middle of the state runs the long, flat <b>Central Valley</b>. A large share of the country\'s fruit, vegetables and nuts grows there, watered by snow that melts in the Sierra Nevada mountains.") + P("California also sits on a great crack in the Earth, the San Andreas Fault, so it has many earthquakes.") + P("Its neighbours are Oregon to the north, Nevada to the east, Arizona to the south-east, and the country of Mexico to the south. A grizzly bear is on its flag.") + '</div>'),
+        choice("What is the capital of California?", ["Los Angeles", "San Francisco", "Sacramento"], 2),
+        choice("Why is it called the Golden State?", ["Gold was found there in 1848", "The sun always shines", "Its flag is gold"], 0),
+        choice("What is special about Death Valley?", ["It is the highest place", "It is the lowest and hottest place in North America", "It is the wettest place"], 1),
+        choice("Which trees are the tallest on Earth?", ["saguaros", "pines", "redwoods"], 2),
+        choice("Where does the Central Valley get its water?", ["Melting snow from the Sierra Nevada", "The Rio Grande", "The Great Salt Lake"], 0),
+        choice("Which ocean is beside California?", ["the Atlantic", "the Pacific", "the Arctic"], 1),
+        tf("California has more people than any other state.", true), tf("California became a state after New Mexico.", false), tf("California has many earthquakes.", true), tf("Nevada is to the west of California.", false),
+        ordr("Put these states in order from WEST to EAST.", ["California", "Nevada", "Utah", "Colorado"]),
+        ordr("Put these states in the order they became states, earliest first.", ["California (1850)", "Nevada (1864)", "Utah (1896)", "New Mexico (1912)"]),
+        note("Which would you rather see, the redwoods or Death Valley? Give two reasons.")
+      ] },
+      { id: "esp", title: "Español", sub: "Sí y no: los mandatos", cards: [
+        info('<div class="prose"><h3>Sí y no</h3>' + P("Para decir que SÍ: <b>toca</b>, <b>corre</b>, <b>abre</b>, <b>pon</b>, <b>haz</b>.") + '<div class="box">Para decir que NO, cambia la vocal:<br><b>-ar</b> → <b>-es</b>: toca → <b>no toques</b> · sopla → <b>no soples</b><br><b>-er, -ir</b> → <b>-as</b>: corre → <b>no corras</b> · abre → <b>no abras</b><br>Rebeldes: pon → <b>no pongas</b> · haz → <b>no hagas</b></div>' + P("Lee: «Infla el globo despacio. No soples muy fuerte. Pon el globo en la regla. No toques la regla.»") + '</div>'),
+        choice("soplar → ¡No ______ tan fuerte!", ["soplas", "soples", "sopla"], 1),
+        choice("correr → No ______ con el agua caliente.", ["corras", "corres", "corre"], 0),
+        choice("abrir → No ______ la botella.", ["abres", "abre", "abras"], 2),
+        choice("tocar → No ______ el globo.", ["toques", "tocas", "toca"], 0),
+        choice("poner → No ______ la mano en el agua.", ["pones", "pongas", "pon"], 1),
+        choice("hacer → No ______ ruido.", ["haces", "haz", "hagas"], 2),
+        choice("¿Cuál dice que SÍ?", ["No infles el globo.", "Infla el globo.", "No toques el globo."], 1),
+        choice("¿Qué significa «No soples muy fuerte»?", ["Do not blow too hard.", "Blow very hard.", "Do not touch it."], 0),
+        ordr("Ordena las palabras.", ["No", "toques", "el", "globo."]),
+        ordr("Ordena las palabras.", ["Pon", "la", "botella", "en", "el", "agua", "caliente."]),
+        ordr("Ordena las palabras.", ["No", "corras", "con", "el", "agua", "caliente."]),
+        note("Escribe cinco reglas en español para hacer un experimento. Cada una empieza con «No…».", "En tu cuaderno")
+      ] },
+      { id: "end", title: "To finish", sub: "One quiet job", cards: [
+        note("Read your storybook for 15 to 20 minutes. Tick this when you have read, or leave it for later.", "Quiet job")
+      ] }
+    ]);
+  }
+  /* ---------- Monday, extra on-screen parts (added after she finished the first nine) ---------- */
+  function mondayExtra() {
+    var flat = function (a) { return [].concat.apply([], a); };
+    return [
+      { id: "xnum", title: "Extra: Number workout", sub: "Big numbers, no fractions", cards: [
+        nw(23, "×", 4), nw(36, "×", 5), nw(48, "×", 6), nw(72, "×", 3), nw(256, "+", 187), nw(463, "+", 349), nw(540, "−", 276), nw(803, "−", 425),
+        nw(72, "÷", 6), nw(91, "÷", 7), nw(120, "÷", 8), nw(108, "÷", 9), hole(true, 8, "×", 64), hole(false, 6, "×", 54), hole(true, 5, "÷", 9), hole(false, 38, "+", 100),
+        nw(67, "×", 4), nw(89, "×", 2), nw(700, "−", 365), nw(126, "÷", 6)
+      ] },
+      { id: "xfrac", title: "Extra: Pizza fractions", sub: "Shade, compare and count", cards: flat([
+        shade("One half, in twelfths.", [1, 2], 12, 6), shade("One quarter, in eighths.", [1, 4], 8, 2), shade("Two thirds, in sixths.", [2, 3], 6, 4),
+        shade("One third, in ninths.", [1, 3], 9, 3), shade("Two thirds, in ninths.", [2, 3], 9, 6), shade("One sixth, in twelfths.", [1, 6], 12, 2),
+        bigger(1, 2, 5, 8, 8), bigger(3, 4, 2, 3, 12), bigger(1, 6, 1, 4, 12), bigger(2, 3, 5, 6, 6),
+        shadeAns(1, 1, 4), shadeAns(2, 2, 6), shadeAns(4, 3, 8), shadeAns(6, 2, 8, true), shadeAns(3, 5, 12), shadeAns(9, 4, 12, true),
+        recut(1, 3, 2, 9, false), recut(1, 4, 5, 12, false), recut(1, 2, 5, 12, false), recut(1, 2, 1, 10, false),
+        both(1, 3, 1, 4, 12, false)
+      ]) },
+      { id: "xword", title: "Extra: Word builder", sub: "Spell and build with the eight words", cards: [
+        spell("gas", "Spell the word: something like air that spreads to fill a space"), spell("weight", "Spell the word: how heavy something is"), spell("expand", "Spell the word: to get bigger and take up more room"),
+        spell("oxygen", "Spell the word: the gas in air that we breathe"), spell("squeeze", "Spell the word: to press into a smaller space"), spell("pressure", "Spell the word: a steady push on something"),
+        spell("invisible", "Spell the word: cannot be seen"), spell("atmosphere", "Spell the word: the blanket of air around the Earth"),
+        ordr("Put the words in order to make a sentence.", ["An", "empty", "glass", "is", "full", "of", "air."]),
+        ordr("Put the words in order to make a sentence.", ["Air", "presses", "on", "you", "from", "every", "side."]),
+        ordr("Put today's experiment in order.", ["Put dry paper in a glass.", "Turn the glass upside down.", "Push it straight down into water.", "Lift it out. The paper is dry!"])
+      ] },
+      { id: "xmap", title: "Extra: States game", sub: "Seven states so far", cards: [
+        choice("Which state has Santa Fe as its capital?", ["Arizona", "New Mexico", "Texas"], 1),
+        choice("Which state has the Grand Canyon?", ["Arizona", "Utah", "Nevada"], 0),
+        choice("Denver is the capital of…", ["Utah", "Oklahoma", "Colorado"], 2),
+        choice("Which state has a lake saltier than the sea?", ["Utah", "Texas", "Colorado"], 0),
+        choice("Which state was once its own country?", ["Oklahoma", "Texas", "Nevada"], 1),
+        choice("Which state looks like a pan with a handle?", ["New Mexico", "Arizona", "Oklahoma"], 2),
+        choice("Which state is the driest?", ["Nevada", "Colorado", "Texas"], 0),
+        ordr("Put these states in order from WEST to EAST.", ["Nevada", "Utah", "Colorado"]),
+        ordr("Put these states in order from WEST to EAST.", ["Arizona", "New Mexico", "Texas"]),
+        ordr("Earliest state first.", ["Texas (1845)", "Nevada (1864)", "Colorado (1876)", "New Mexico (1912)"]),
+        spell("Santa Fe".replace(" ", ""), "Spell the capital of New Mexico (two words, no space)"), spell("Phoenix", "Spell the capital of Arizona"), spell("Denver", "Spell the capital of Colorado"), spell("Austin", "Spell the capital of Texas")
+      ] }
+    ];
+  }
+  function sectionsFor(dayIndex) {
+    var secs = [{ id: "warm", title: "Warm-up", sub: "30 quick ones in 5 minutes", cards: buildWarm(dayIndex), timed: true }];
+    if (dayIndex === 0) secs = secs.concat(monday(), mondayExtra());
+    if (dayIndex === 1) secs = secs.concat(tuesday());
+    return secs;
+  }
+  var SECS = {};
+  function secs(d) { if (!SECS[d]) SECS[d] = sectionsFor(d); return SECS[d]; }
+
+  /* ================= saved work: this device, and shared with papá =================
+     Every answer is kept on the device straight away. The shared copy has two possible homes:
+     on claude.ai, the artifact's database; on our own website, a small PHP file (api.php) behind a family code. */
+  var state = {}, remote = {}, db = null, dbTried = false, timers = {}, writing = {}, dirty = {};
+  var SITE = !(window.claude && window.claude.use) && location.protocol !== "file:", API = "api.php";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function blank() { return { cards: {}, warm: null, updated: 0 }; }
+  function docId(d) { return WEEK + "_" + DAYS[d][0]; }
+  function tidy(s) { if (s && (!s.cards || Array.isArray(s.cards))) s.cards = {}; return s; }
+  function st(d) {
+    if (!state[d]) { var s = null; try { s = JSON.parse(localStorage.getItem("ravi-day-" + docId(d))); } catch (e) {} state[d] = (s && s.cards) ? tidy(s) : blank(); }
+    return state[d];
+  }
+  function touch(d) {
+    var s = st(d); s.updated = Date.now(); delete s.reset;
+    try { localStorage.setItem("ravi-day-" + docId(d), JSON.stringify(s)); } catch (e) {}
+    if (!db) return;
+    clearTimeout(timers[d]); timers[d] = setTimeout(function () { push(d); }, 1200);
+  }
+  function push(d) {
+    if (!db) return; if (writing[d]) { dirty[d] = true; return; }
+    writing[d] = true; dirty[d] = false;
+    var body = JSON.parse(JSON.stringify(st(d)));
+    db.save(docId(d), body).then(function () { syncNote(true); }, function (e) { syncNote(false); badCode(e, "family"); }).then(function () { writing[d] = false; if (dirty[d]) push(d); });
+  }
+  function syncNote(ok) { $("syncNote").textContent = !dbTried ? "" : (db && ok !== false) ? "Her work is saved for papá to see." : SITE ? "Saved on this device. It will go to papá when the internet is back." : "Saving on this device only (papá's view needs a signed-in device)."; }
+  function adopt(d, data) { if (data && data.cards && (data.updated || 0) > (st(d).updated || 0)) { state[d] = tidy(JSON.parse(JSON.stringify(data))); try { localStorage.setItem("ravi-day-" + docId(d), JSON.stringify(state[d])); } catch (e) {} return true; } return false; }
+
+  /* ---------- the two homes, behind one small interface: list · save · watch */
+  function artifactStore(ns) {
+    function rows(snap) { return snap.docs.map(function (doc) { return { id: doc.id, data: doc.data() }; }); }
+    return {
+      list: function () { return ns.collection("days").get().then(rows); },
+      save: function (id, body) { return ns.doc("days/" + id).set(body); },
+      watch: function (next, fail) { return ns.collection("days").onSnapshot(function (snap) { next(rows(snap), !snap.metadata.fromCache); }, fail); }
+    };
+  }
+  function api(action, extra, code) {
+    var body = { action: action, code: code != null ? code : (lsGet("hs-papa") || lsGet("hs-code") || "") }; for (var x in (extra || {})) body[x] = extra[x];
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok || !j.ok) { var e = new Error(j.error || ("http " + r.status)); e.code = j.error || r.status; throw e; } return j; }, function () { var e = new Error("http " + r.status); e.code = r.status; throw e; });
+    });
+  }
+  function siteStore() {
+    return {
+      list: function () { return api("list").then(function (j) { return j.docs; }); },
+      save: function (id, body) { return api("save", { id: id, data: body }); },
+      watch: function (next, fail) {
+        var stop = false, t = null;
+        (function tick() { api("list", null, lsGet("hs-papa") || "").then(function (j) { if (stop) return; next(j.docs, true); t = setTimeout(tick, 8000); }, function (e) { if (stop) return; fail(e); t = setTimeout(tick, 15000); }); })();
+        return function () { stop = true; clearTimeout(t); };
+      }
+    };
+  }
+  function badCode(e, mode) { if (!SITE || !e || e.code !== "bad_code") return false; if (mode === "papa") lsSet("hs-papa", null); else { lsSet("hs-code", null); lsSet("hs-papa", null); db = null; } showGate(mode); return true; }
+  function firstSync() {
+    db.list().then(function (docs) {
+      var changed = false, have = {};
+      docs.forEach(function (doc) { for (var d = 0; d < DAYS.length; d++) if (doc.id === docId(d)) { have[d] = 1; var data = doc.data; remote[d] = data; if (adopt(d, data)) changed = true; else if ((st(d).updated || 0) > ((data && data.updated) || 0)) push(d); } });
+      for (var d = 0; d < DAYS.length; d++) if (!have[d] && st(d).updated) push(d);
+      if (changed && !$("vHome").hidden) renderHome();
+      syncNote(true);
+    }, function (e) { syncNote(false); badCode(e, "family"); });
+  }
+  function connect() {
+    if (SITE) { dbTried = true; if (!lsGet("hs-code") && !lsGet("hs-papa")) { showGate("family"); return; } db = siteStore(); syncNote(true); firstSync(); checkBuild(); return; }
+    var use = window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null);
+    Promise.resolve(use).then(function (ns) { db = ns ? artifactStore(ns) : null; dbTried = true; syncNote(true); if (db) firstSync(); }, function () { dbTried = true; syncNote(false); });
+  }
+  /* ---------- the code screen (website only). The family code opens the lessons; papá's code opens his view. */
+  var gateMode = "family";
+  function showGate(mode) {
+    gateMode = mode; var papa = mode === "papa";
+    $("gateTitle").textContent = papa ? "Papá's code" : "Family code"; $("gateLead").textContent = papa ? "This part is for papá. Type papá's code." : "Type the family code to open your school days.";
+    $("gateIn").value = ""; $("gateIn").type = papa ? "password" : "text"; $("gateMsg").textContent = ""; $("gateBack").hidden = !papa; show("vGate");
+  }
+  function tryGate() {
+    var v = $("gateIn").value.trim(); if (!v) { $("gateMsg").textContent = "Type the code first."; return; }
+    $("gateMsg").textContent = "Checking…";
+    api("check", null, v).then(function (j) {
+      if (gateMode === "papa" && j.role !== "papa") { $("gateMsg").textContent = "That is not papá's code."; return; }
+      lsSet(j.role === "papa" ? "hs-papa" : "hs-code", v);
+      if (!db) { db = siteStore(); syncNote(true); firstSync(); }
+      if (gateMode === "papa") openPapa(); else renderHome();
+    }, function (e) { $("gateMsg").textContent = e.code === "bad_code" ? "That code is not right. Try again." : e.code === "not_configured" ? "The site is not set up yet: the codes are missing on the server." : "Can't reach the school right now. Check the internet and try again."; });
+  }
+  /* ---------- website only: pick up a new day's lessons without anyone clearing a cache */
+  function checkBuild() {
+    if (!SITE || BUILD === "dev" || R) return;
+    fetch("version.json?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var seen = null; try { seen = sessionStorage.getItem("hs-reloaded"); } catch (e) {}
+      if (j && j.v && j.v !== BUILD && seen !== j.v && !R) { try { sessionStorage.setItem("hs-reloaded", j.v); } catch (e) {} location.reload(); }
+    }, function () {});
+  }
+  function rec(d, id) { return st(d).cards[id] || null; }
+  function cid(sec, i) { return sec.id + i; }
+
+  /* status of one card: 1 first try · 2 more tries · 3 shown after three (or missed, in a one-try check) · 4 read / ticked · 5 come back later. h: she opened the hidden picture */
+  function secStats(d, sec, src) {
+    var cards = (src || st(d)).cards || {}, o = { total: sec.cards.length, done: 0, first: 0, second: 0, shown: 0, scored: 0, notes: 0, ticked: 0, later: 0, types: 0, typed: 0, peeks: 0 };
+    sec.cards.forEach(function (c, i) { var r = cards[cid(sec, i)], s = r ? r.s : 0; if (s > 0) o.done++; if (s === 5) o.later++; if (r && r.h) o.peeks++; if (c.k === "note") { o.notes++; if (s === 4) o.ticked++; } if (c.k === "type") { o.types++; if (s === 4) o.typed++; } if (c.k === "num" || c.k === "shade" || c.k === "choice" || c.k === "copy" || c.k === "order" || c.k === "spell" || c.k === "build") { o.scored++; if (s === 1) o.first++; if (s === 2) o.second++; if (s === 3) o.shown++; } });
+    return o;
+  }
+  /* the fractions ladder. The check picks the first step with a miss. A step is passed when 8 of its 10 proof cards were right first time.
+     At most CAP new steps a day; a step that is not passed comes back another day. */
+  var CAP = 2;
+  function gate(sec, cards) {
+    var n = 0, first = 0, done = 0;
+    sec.cards.forEach(function (c, i) { if (!c.g) return; n++; var r = cards[cid(sec, i)]; if (r && r.s >= 1 && r.s <= 3) { done++; if (r.s === 1) first++; } });
+    var need = Math.ceil(n * 0.8); return { n: n, first: first, need: need, done: n > 0 && done === n, pass: n > 0 && done === n && first >= need };
+  }
+  function ladder(d, src) {
+    var cards = (src || st(d)).cards || {}, place = null, rungs = {}, o = { has: false, placeDone: true, start: 0, miss: {}, of: {}, st: {}, gates: {} };
+    secs(d).forEach(function (sec) { if (sec.place) place = sec; if (sec.rung) rungs[sec.rung] = sec; });
+    if (!place) return o; o.has = true;
+    place.cards.forEach(function (c, i) { var r = cards[cid(place, i)]; if (!r || !r.s) o.placeDone = false; if (c.r) { o.of[c.r] = (o.of[c.r] || 0) + 1; if (r && r.s && r.s !== 1) o.miss[c.r] = (o.miss[c.r] || 0) + 1; } });
+    if (o.placeDone) { o.start = 6; for (var q = 1; q <= 6; q++) if (o.miss[q]) { o.start = q; break; } }
+    var block = "", passed = 0;
+    for (var r = 1; r <= 6; r++) {
+      var sec = rungs[r]; if (!sec) continue; var g = gate(sec, cards); o.gates[r] = g;
+      if (!o.placeDone) o.st[r] = "check"; else if (r < o.start) o.st[r] = "skip"; else if (block) o.st[r] = block;
+      else if (g.done) { if (g.pass) { o.st[r] = "pass"; passed++; if (passed >= CAP) block = "tomorrow"; } else { o.st[r] = "again"; block = "tomorrow"; } }
+      else { o.st[r] = "open"; block = "wait"; }
+    }
+    return o;
+  }
+  function secDone(d, sec, src) {
+    var s = src || st(d); if (sec.timed) return !!(s.warm && s.warm.end);
+    if (sec.rung) { var ls = ladder(d, s).st[sec.rung]; if (ls === "skip" || ls === "tomorrow") return true; if (ls === "check" || ls === "wait") return false; }
+    var o = secStats(d, sec, s); return o.done === o.total;
+  }
+
+  /* ================= views ================= */
+  var VIEWS = ["vHome", "vDay", "vStart", "vRun", "vEnd", "vPapa", "vGate"];
+  function show(v) { VIEWS.forEach(function (x) { $(x).hidden = x !== v; }); stopPapa(v); }
+  var curDay = 0;
+
+  function rowBtn(cls, name, sub, status, glyph, fn) {
+    var b = document.createElement("button"); b.className = "rowbtn " + cls;
+    b.innerHTML = '<span class="n"></span><span class="s"></span><span class="go"></span>';
+    b.children[0].textContent = name; if (sub) { var sm = document.createElement("small"); sm.textContent = sub; b.children[0].appendChild(sm); }
+    b.children[1].textContent = status; b.children[2].textContent = glyph; b.addEventListener("click", fn); return b;
+  }
+  function renderHome() {
+    var box = $("dayRows"); box.innerHTML = "";
+    DAYS.forEach(function (day, d) {
+      var list = secs(d), done = list.filter(function (s) { return secDone(d, s); }).length, started = Object.keys(st(d).cards).length > 0 || !!st(d).warm;
+      var back = list.reduce(function (n, sec) { return n + secStats(d, sec).later; }, 0), fin = done === list.length && !back;
+      box.appendChild(rowBtn(fin ? "done" : "", day[1], list.length > 1 ? list.length + " parts" : "Warm-up ready", fin ? "all done" : back && done === list.length ? "↩ " + back + " to come back to" : started ? done + " of " + list.length + " done" : "", fin ? "✓" : "→", function () { openDay(d); }));
+    });
+    show("vHome");
+  }
+  function nextSec(d) { var list = secs(d); for (var i = 0; i < list.length; i++) if (!secDone(d, list[i])) return i; return -1; }
+  function openDay(d) {
+    curDay = d; var list = secs(d), nx = nextSec(d), L = ladder(d);
+    $("dayTitle").textContent = DAYS[d][1];
+    var back = list.reduce(function (n, sec) { return n + secStats(d, sec).later; }, 0);
+    $("dayLead").textContent = nx === -1 && back ? "Almost there. You still have " + back + " job" + (back > 1 ? "s" : "") + " to come back to (marked ↩)." : nx === -1 ? "Everything is done. Well done!" : list.length === 1 ? "The warm-up is ready. The rest of this day's lessons will be added." : "Follow the path from the top. The blue one is next.";
+    var box = $("secRows"); box.innerHTML = "";
+    list.forEach(function (sec, i) {
+      var o = secStats(d, sec), done = secDone(d, sec), ls = sec.rung ? L.st[sec.rung] : "", g = sec.rung ? L.gates[sec.rung] : null;
+      if (ls === "check" || ls === "wait" || ls === "tomorrow") {
+        box.appendChild(rowBtn("later lock", sec.title, sec.sub, ls === "tomorrow" ? "another day" : "locked", "🔒", function () { $("dayLead").textContent = ls === "check" ? "Do the Fractions check first. It finds the right step for you." : ls === "wait" ? "Finish the step before this one first." : "That step is for another day. You have done enough new fractions for today."; $("vDay").scrollTop = 0; }));
+        return;
+      }
+      var status = o.later ? "↩ " + o.later + " to come back to" : (ls === "skip" && !o.done) ? "you know this" : (g && g.done) ? (g.pass ? "★ passed " : "↻ again ") + g.first + "/" + g.n : done ? (sec.oneTry ? "done" : o.scored ? "★ " + o.first + " of " + o.scored : "done") : o.done ? o.done + " of " + o.total : "";
+      var again = g && g.done && !g.pass;
+      box.appendChild(rowBtn(again && done && !o.later ? "later" : done && !o.later ? "done" : (i === nx || (done && o.later)) ? "now" : "later", sec.title, sec.sub, status, o.later ? "↩" : again && done ? "↻" : done ? "✓" : "→", function () { openSec(d, i); }));
+    });
+    show("vDay");
+  }
+  function openSec(d, i) {
+    var sec = secs(d)[i], s = st(d);
+    if (sec.timed) { if (s.warm && s.warm.end) return endScreen(d, i); if (!s.warm) { show("vStart"); return; } }
+    run(d, i);
+  }
+
+  /* ---------- the runner */
+  var R = null, clockId = null;
+  function run(d, i, only) {
+    var sec = secs(d)[i];
+    R = { d: d, si: i, sec: sec, queue: only || null, i: 0, vals: [], active: 0, tries: 0, locked: false, picked: {} };
+    var ord = order(), first = -1; for (var k = 0; k < ord.length; k++) { var r = rec(d, cid(sec, ord[k])); if (!r || !r.s || r.s === 5 || only) { first = ord[k]; break; } }
+    $("runTitle").textContent = sec.title; show("vRun");
+    clearInterval(clockId); if (sec.timed) { clockId = setInterval(tickClock, 500); }
+    open(first === -1 ? ord[0] : first); tickClock();
+  }
+  function order() { return R.queue || R.sec.cards.map(function (_, k) { return k; }); }
+  function tickClock() {
+    if (!R) return; var chip = $("runChip");
+    if (R.sec.timed) {
+      var w = st(R.d).warm, left = w ? w.start + WARM_MS - Date.now() : WARM_MS;
+      if (left <= 0) { finishWarm(); return; }
+      var s = Math.ceil(left / 1000); chip.textContent = "⏱ " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); chip.classList.toggle("low", s <= 30);
+    } else { chip.classList.remove("low"); chip.textContent = R.sec.oneTry ? "✎ check" : "★ " + secStats(R.d, R.sec).first; }
+  }
+  function setMsg(t, kind) { var m = $("msg"); if (m) { m.textContent = t; m.className = "msg" + (kind ? " " + kind : ""); } }
+  function mark(s, a, cap) { var id = cid(R.sec, R.i), cur = rec(R.d, id); if (cur && cur.s === 1) return; var o = { s: s, t: Date.now() }; if (R.tries) o.n = R.tries + (s === 3 ? 0 : 1); if (R.peeked) o.h = 1; if (a != null) o.a = String(a).slice(0, cap || 80); else if (cur && cur.a) o.a = cur.a; st(R.d).cards[id] = o; touch(R.d); }
+  function unmark() { delete st(R.d).cards[cid(R.sec, R.i)]; touch(R.d); }
+  function meter() { var o = secStats(R.d, R.sec); $("barFill").style.width = (100 * o.done / o.total) + "%"; tickClock(); }
+  function isLast() { var ord = order(); return ord.indexOf(R.i) === ord.length - 1; }
+
+  function setT(el, t) { if (R && R.sec.fx) el.innerHTML = fx(t || ""); else el.textContent = t || ""; }
+  function val(x, wv) { return typeof x === "function" ? x(wv) : x; }
+  function peekBtn(html) { return html ? '<button class="peek">👀 Show me the picture</button><div class="pics" id="peekBox" hidden>' + html + '</div>' : ''; }
+  function open(i) {
+    R.i = i; var c = R.sec.cards[i], r = rec(R.d, cid(R.sec, i)), s = r ? r.s : 0, redo = !!R.queue, one = !!R.sec.oneTry, was = s === 1 ? "You already got this one. ★" : "Already done.";
+    R.vals = []; R.active = 0; R.tries = 0; R.picked = {}; R.locked = false; R.firstWrong = null; R.peeked = false; R.skipAsk = false; R.ph = 0; R.fig = { k: [1, 1], pos: null }; R.write = null; R.wv = []; R.step = 0;
+    var stage = $("stage"); stage.className = "stage" + (c.k === "info" || c.k === "steps" ? " read" : c.k === "build" ? " build" : ""); stage.scrollTop = 0;
+    $("pad").hidden = c.k !== "num"; $("opts").hidden = c.k !== "choice"; $("ticks").hidden = c.k !== "note" && c.k !== "type"; $("tick").hidden = c.k !== "note"; $("tickLabel").textContent = c.tick || "Done in my notebook";
+    var ord = order(), pos = ord.indexOf(i); $("runCount").textContent = (pos + 1) + " of " + ord.length; $("btnPrev").disabled = pos <= 0;
+    if (c.k === "num") {
+      for (var k = 0; k < c.n; k++) R.vals.push("");
+      stage.innerHTML = '<div class="ask"></div>' + (c.pics ? '<div class="pics">' + c.pics + '</div>' : '') + peekBtn(c.peek) + '<div class="sum" id="sum">' + c.sum + '</div><div class="msg" id="msg" aria-live="polite"></div>';
+      setT(stage.firstChild, c.ask); $("keyTab").style.visibility = c.n > 1 ? "visible" : "hidden";
+      if (s > 0 && !redo) { R.locked = true; if (one) setMsg("Saved.", ""); else { $("sum").innerHTML = '<span>' + c.ans + '</span>'; setMsg(was, "good"); } }
+    } else if (c.k === "shade") {
+      stage.innerHTML = '<div class="ask"></div>' + (c.given ? '<div class="pics">' + pie(c.given[0], c.given[1]) + eqs("=") + pie(0, c.target, c.given[1], true) + '</div>' : c.pre + '<div class="pics">' + pie(0, c.target, null, true) + '</div>') + '<div class="msg" id="msg" aria-live="polite"></div>';
+      setT(stage.firstChild, c.ask);
+      if (s > 0 && !redo) { R.locked = true; fillShade(c.need); setMsg(was, "good"); }
+    } else if (c.k === "choice") {
+      stage.innerHTML = (c.pre || "") + peekBtn(c.peek) + '<div class="question"></div><div class="msg" id="msg" aria-live="polite"></div>';
+      setT(stage.querySelector(".question"), c.q);
+      var box = $("opts"); box.innerHTML = "";
+      c.options.forEach(function (t, k) { var b = document.createElement("button"); setT(b, t); b.addEventListener("click", function () { pickOpt(k, b); }); box.appendChild(b); });
+      if (s > 0 && !redo) { R.locked = true; if (one) setMsg("Saved.", ""); else { box.children[c.correct].classList.add("right"); setMsg(was, "good"); } }
+    } else if (c.k === "info") {
+      stage.innerHTML = c.html; R.locked = true;
+    } else if (c.k === "steps") {
+      R.step = s > 0 ? c.steps.length - 1 : 0; renderSteps(); R.locked = true;
+    } else if (c.k === "build") {
+      stage.innerHTML = '<div class="ask"></div><div class="figs" id="figs"></div><div class="lines" id="lines"></div><div class="sum" id="sum" hidden></div><div class="msg" id="msg" aria-live="polite"></div>';
+      var live = c.fig.t === "cut" || c.fig.t === "shade" || c.fig.t === "line";
+      if (s > 0 && !redo) { R.locked = true; if (one) { drawFig("blank"); setT(stage.firstChild, c.ask); setMsg("Saved.", ""); } else { solveBuild(); setMsg(was, "good"); } }
+      else if (live) { drawFig("live"); setT(stage.firstChild, c.ask); }
+      else { drawFig("show"); enterPhase(1); }
+    } else if (c.k === "type" || c.k === "copy") {
+      stage.className = "stage write";
+      stage.innerHTML = '<div class="nb"><span class="tag"></span><div></div></div>' + (c.k === "copy" ? '<div class="model"></div>' : '') + '<textarea id="ta" rows="4" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Type here"></textarea><div class="msg" id="msg" aria-live="polite"></div>';
+      stage.querySelector(".tag").textContent = "⌨ " + (c.k === "copy" ? "Type it exactly" : c.tag);
+      stage.querySelector(".nb div").textContent = c.k === "copy" ? "Type this sentence exactly as it is, with its capital letter and full stop." : c.q + " (at least " + c.min + " words)";
+      if (c.k === "copy") stage.querySelector(".model").textContent = c.text;
+      var ta = $("ta"), key = cid(R.sec, i); ta.value = (c.k === "type" && r && r.a && s === 4) ? r.a : (drafts[key] || "");
+      ta.addEventListener("input", function () { drafts[key] = ta.value; setMsg("", ""); if (c.k === "type" && R.locked && !$("later").classList.contains("on")) { R.locked = false; paint(); } });
+      if (c.k === "type") { setTick(false, s === 5); if (s === 4) { R.locked = true; setMsg("Saved for papá to read. You can still change it.", "good"); } if (s === 5) R.locked = true; }
+      else if (s > 0 && !redo) { R.locked = true; ta.value = c.text; ta.readOnly = true; setMsg(was, "good"); }
+    } else if (c.k === "order" || c.k === "spell") {
+      stage.innerHTML = (c.pre || "") + '<div class="ask"></div><div class="built" id="built"></div><div class="pool" id="pool"></div><div class="msg" id="msg" aria-live="polite"></div>';
+      setT(stage.querySelector(".ask"), c.q);
+      var long = c.items.some(function (t) { return t.length > 16; }); $("built").classList.toggle("col", long); $("pool").classList.toggle("col", long);
+      R.seq = []; R.pool = shuffled(c.items, cid(R.sec, i));
+      if (s > 0 && !redo) { R.locked = true; R.seq = c.items.map(function (_, k) { return k; }); setMsg(was, "good"); }
+      renderOrder();
+    } else {
+      stage.innerHTML = '<div class="nb"><span class="tag"></span><div></div></div>'; stage.querySelector(".tag").textContent = "✎ " + c.tag; setT(stage.querySelector(".nb div"), c.text);
+      R.locked = true; setTick(s === 4, s === 5);
+    }
+    if (R.locked) { var pk = stage.querySelector(".peek"); if (pk) pk.hidden = true; }
+    paint(); meter();
+  }
+  /* ---------- a worked example that opens one step at a time */
+  function renderSteps() {
+    var c = R.sec.cards[R.i], box = $("stage");
+    box.innerHTML = '<div class="prose"><h3></h3>' + c.steps.slice(0, R.step + 1).map(function (h) { return '<div class="step">' + h + '</div>'; }).join("") + '</div>';
+    box.querySelector("h3").textContent = c.title; if (R.step) box.scrollTop = box.scrollHeight;
+  }
+  /* ---------- "build" cards: a picture she changes (cut, shade, tap the line), then the number sentences, one at a time, on the same screen */
+  function unitHtml(shape, a, b, k, idx, opText, live, list) {
+    var svg = shape === "pie" ? pie(a * k, b * k, k > 1 ? b : null) : bar(a * k, b * k, { orig: k > 1 ? b : null });
+    var lab = '<span class="lab">' + (opText ? '<span class="op">' + opText + '</span>' : '') + fr(a, b) + '</span>';
+    var cuts = live ? '<div class="cuts" data-u="' + idx + '"><span>✂ Cut each ' + (shape === "pie" ? "slice" : "piece") + ' in</span>' + list.map(function (n) { return '<button data-k="' + n + '"' + (k === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join("") + '</div>' : '';
+    return '<div class="unit ' + (shape === "pie" ? "p" : "b") + '">' + lab + svg + cuts + '</div>';
+  }
+  function drawFig(mode) {
+    var c = R.sec.cards[R.i], f = c.fig, S = R.fig, live = mode === "live", h = "";
+    if (f.t === "cut") {
+      var list = f.cuts || (f.shape === "pie" ? [2, 3, 4, 6] : [2, 3, 4, 5, 6]);
+      h = unitHtml(f.shape, f.A[0], f.A[1], S.k[0], 0, "", live, list) + (f.B ? unitHtml(f.shape, f.B[0], f.B[1], S.k[1], 1, f.op, live, list) : "");
+    } else if (f.t === "shade") {
+      var isPie = f.shape === "pie", pic = live ? (isPie ? pie(0, f.d, null, true) : bar(0, f.d, { tap: true })) : (f.done || (isPie ? pie(f.need, f.d) : bar(f.need, f.d)));
+      h = (live ? (f.pre || "") : "") + (isPie ? '<div class="unit one">' + pic + '</div>' : unit('<span class="op">=</span>', pic));
+    } else if (f.t === "line") {
+      h = nline({ max: f.max, ticks: f.ticks, snap: f.snap, labs: f.labs, tap: live, marks: (f.marks || []).concat(mode === "done" ? [[f.n / f.d, "good"]] : []), fill: mode === "done" ? f.n / f.d : null });
+    } else {
+      h = (f.head ? '<div class="sum prob">' + f.head + '</div>' : "") + (f.t === "peek" ? peekBtn(f.html) : (f.html || ""));
+    }
+    $("figs").innerHTML = h;
+  }
+  function enterPhase(p) {
+    var c = R.sec.cards[R.i]; if (!R.write) R.write = typeof c.write === "function" ? c.write(R.fig) : c.write;
+    R.ph = p; var w = R.write[p - 1]; R.vals = []; for (var k = 0; k < w.n; k++) R.vals.push(""); R.active = 0;
+    setT($("stage").firstChild, w.ask || ""); var sum = $("sum"); sum.hidden = false; sum.innerHTML = val(w.sum, R.wv);
+    $("pad").hidden = false; $("keyTab").style.visibility = w.n > 1 ? "visible" : "hidden";
+    $("stage").classList.add("writing"); if (sum.scrollIntoView) sum.scrollIntoView({ block: "nearest" });
+  }
+  function solveBuild() {
+    var c = R.sec.cards[R.i], f = c.fig, mid = R.ph > 0 && R.write;
+    if (f.t === "cut" && !mid) R.fig.k = [f.sol[0], f.sol[1] || 1];
+    drawFig("done");
+    var list = mid ? R.write : (typeof c.write === "function" ? c.write(R.fig) : c.write), wv = mid ? R.wv.slice() : [], h = "";
+    list.forEach(function (w, j) { if (j >= wv.length) wv.push(val(w.sol, wv)); h += w.done(wv[j], wv); });
+    $("lines").innerHTML = h; $("sum").hidden = true; $("pad").hidden = true; setT($("stage").firstChild, ""); $("stage").classList.remove("writing");
+    var pk = $("stage").querySelector(".peek"); if (pk) pk.hidden = true;
+  }
+  function figCheck(c) {
+    var f = c.fig, S = R.fig;
+    if (f.t === "cut") {
+      var k1 = S.k[0], k2 = S.k[1], p1 = f.A[1] * k1, p2 = f.B ? f.B[1] * k2 : 0;
+      if (!f.B) {
+        if (k1 === 1) return { empty: 1, hint: "Tap a number to cut the pieces." };
+        if (f.need.k) return { ok: k1 === f.need.k, given: "cut each piece in " + k1, hint: "Not yet. Cut each piece in " + f.need.k + "." };
+        if (f.need.total) return { ok: p1 === f.need.total, given: "made " + p1 + " pieces", hint: "Not yet. Now there are " + p1 + " pieces in all. You need " + f.need.total + "." };
+        return { ok: true };
+      }
+      if (k1 === 1 && k2 === 1) return { empty: 1, hint: "Tap a number under a shape to cut its pieces." };
+      return { ok: p1 === p2, given: "cut into " + p1 + " and " + p2 + " pieces", hint: "Not the same size yet. One has " + p1 + " pieces and the other has " + p2 + "." };
+    }
+    if (f.t === "shade") { var n = Object.keys(R.picked).length; if (!n) return { empty: 1, hint: "Tap the pieces to shade them." }; return { ok: n === f.need, given: n + " of " + f.d + " shaded", hint: "Not yet. Count the pieces again." }; }
+    if (S.pos == null) return { empty: 1, hint: "Tap the line." };
+    var t = f.n / f.d, diff = S.pos - t;
+    return { ok: Math.abs(diff) <= (f.snap ? 0.001 : f.tol * f.max), given: "tapped " + (f.snap ? Math.round(S.pos * f.snap) + "/" + f.snap : S.pos.toFixed(2)) + " for " + f.n + "/" + f.d, hint: diff < 0 ? "Not yet. It is further to the right." : "Not yet. It is further to the left." };
+  }
+  var drafts = {};
+  function shuffled(items, seedText) {
+    var h = 7; for (var k = 0; k < seedText.length; k++) h = (h * 31 + seedText.charCodeAt(k)) >>> 0;
+    var Rn = rng(h + items.length), idx = items.map(function (_, i) { return i; });
+    for (var t = 0; t < 8; t++) { for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Rn() * (i + 1)), x = idx[i]; idx[i] = idx[j]; idx[j] = x; } if (idx.map(function (v) { return items[v]; }).join("\u0001") !== items.join("\u0001")) break; }
+    return idx;
+  }
+  function renderOrder() {
+    var c = R.sec.cards[R.i], built = $("built"), pool = $("pool"); built.innerHTML = ""; pool.innerHTML = "";
+    R.seq.forEach(function (v, pos) { var b = document.createElement("button"); b.className = "chipb"; setT(b, c.items[v]); b.addEventListener("click", function () { if (R.locked) return; R.seq.splice(pos, 1); setMsg("", ""); renderOrder(); }); built.appendChild(b); });
+    R.pool.forEach(function (v) { if (R.seq.indexOf(v) !== -1) return; var b = document.createElement("button"); b.className = "chipb"; setT(b, c.items[v]); b.addEventListener("click", function () { if (R.locked) return; R.seq.push(v); setMsg("", ""); renderOrder(); }); pool.appendChild(b); });
+  }
+  function norm(t) { return t.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim(); }
+  function slots() { return Array.prototype.slice.call($("stage").querySelectorAll(".slot")); }
+  function paint() {
+    var c = R.sec.cards[R.i], b = $("btnMain");
+    if (c.k === "num" || (c.k === "build" && R.ph > 0)) slots().forEach(function (el, k) { el.textContent = R.vals[k]; el.classList.toggle("on", !R.locked && k === R.active); });
+    var nextLabel = isLast() ? "Finish" : "Next →";
+    if (c.k === "num" || c.k === "shade" || c.k === "build") { b.textContent = nextLabel; b.disabled = false; b.classList.toggle("next", R.locked); }
+    else if (c.k === "choice") { b.textContent = R.locked ? nextLabel : "Tap an answer"; b.disabled = !R.locked; b.classList.toggle("next", R.locked); }
+    else if (c.k === "steps") { b.textContent = R.step < c.steps.length - 1 ? "Show the next step" : nextLabel; b.disabled = false; b.classList.add("next"); }
+    else { b.textContent = nextLabel; b.disabled = false; b.classList.add("next"); }
+  }
+  function setTick(on, later) { $("tick").classList.toggle("on", !!on); $("tickBox").textContent = on ? "✓" : ""; $("later").classList.toggle("on", !!later); $("laterBox").textContent = later ? "↩" : ""; }
+  function fillShade(n) { Array.prototype.forEach.call($("stage").querySelectorAll("svg.tap .w"), function (el, k) { el.classList.toggle("on", k < n); }); }
+  function cheer(first) { setMsg(first ? ["Yes! ★", "That's it! ★", "Right! ★", "Got it! ★"][R.i % 4] : "Yes. Got it!", "good"); var el = $("stage").querySelector(".figs, .sum, .pics, .question"); if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
+  function buzz() { var s = $("stage"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); }
+
+  function press(k) {
+    if (!R || R.locked) return; var c = R.sec.cards[R.i]; if (!(c.k === "num" || (c.k === "build" && R.ph > 0))) return;
+    if (k === "tab") R.active = (R.active + 1) % R.vals.length;
+    else if (k === "del") { if (R.vals[R.active] === "" && R.active > 0) R.active--; R.vals[R.active] = R.vals[R.active].slice(0, -1); }
+    else if (R.vals[R.active].length < 4) R.vals[R.active] = (R.vals[R.active] === "0" ? "" : R.vals[R.active]) + k;
+    R.skipAsk = false; setMsg("", ""); slots().forEach(function (el) { el.classList.remove("wrong"); }); paint();
+  }
+  function check() {
+    var c = R.sec.cards[R.i], k = c.k, good, given, hint = "", one = !!R.sec.oneTry;
+    function skip() { R.locked = true; mark(3, "skipped"); setMsg("Saved.", ""); paint(); meter(); advanceSoon(); }
+    if (k === "type") {
+      var txt = $("ta").value.trim(), w = txt ? txt.split(/\s+/).length : 0;
+      if (w < c.min) { setMsg(w ? "Write a little more: at least " + c.min + " words. You have " + w + "." : "Type your answer in the box.", ""); return; }
+      R.locked = true; R.tries = 0; mark(4, txt, 900); setTick(false, false); setMsg("Saved for papá to read. ✓", "good"); paint(); meter(); advanceSoon(); return;
+    }
+    if (k === "num") {
+      var empty = R.vals.indexOf("");
+      if (empty !== -1) { if (one && R.skipAsk) return skip(); R.active = empty; paint(); setMsg(one ? "Type your answer. If you really do not know, press Next again to skip it." : c.n > 1 ? "Fill in every box first." : "Type your answer first.", ""); R.skipAsk = one; return; }
+      good = c.ok(R.vals.map(function (v) { return parseInt(v, 10); })); given = R.vals.join(" / ");
+    } else if (k === "build") {
+      if (R.ph === 0) {
+        var fc = figCheck(c);
+        if (fc.empty) { if (one && R.skipAsk) return skip(); setMsg(fc.hint + (one ? " If you really do not know, press Next again to skip it." : ""), ""); R.skipAsk = one; return; }
+        good = fc.ok; given = fc.given; hint = fc.hint;
+        if (good && !one) { drawFig("done"); R.write = typeof c.write === "function" ? c.write(R.fig) : c.write; if (R.write.length) { enterPhase(1); setMsg("Yes! Now write it in numbers.", "good"); paint(); return; } }
+      } else {
+        var ph = R.write[R.ph - 1], e2 = R.vals.indexOf("");
+        if (e2 !== -1) { R.active = e2; paint(); setMsg(ph.n > 1 ? "Fill in every box first." : "Type your answer first.", ""); return; }
+        var v = R.vals.map(function (x) { return parseInt(x, 10); });
+        good = ph.ok ? ph.ok(v, R.wv) : v.join() === val(ph.sol, R.wv).join(); given = v.join(" / "); hint = typeof ph.hint === "function" ? ph.hint(v, R.wv) : (ph.hint || "");
+        if (good) { $("lines").innerHTML += ph.done(v, R.wv); R.wv.push(v); if (R.ph < R.write.length) { enterPhase(R.ph + 1); setMsg("Yes!", "good"); paint(); return; } $("sum").hidden = true; $("pad").hidden = true; setT($("stage").firstChild, ""); $("stage").classList.remove("writing"); }
+      }
+    } else if (k === "shade") {
+      var n = Object.keys(R.picked).length; if (!n) { setMsg("Tap the slices to shade them.", ""); return; } good = n === c.need; given = n + " of " + c.target + " shaded";
+    } else if (k === "copy") {
+      var t = $("ta").value; if (!t.trim()) { setMsg("Type the sentence in the box.", ""); return; } good = norm(t) === norm(c.text); given = t.trim();
+    } else {
+      if (R.seq.length < c.items.length) { setMsg(k === "spell" ? "Use every letter." : "Use every piece.", ""); return; }
+      var made = R.seq.map(function (v) { return c.items[v]; }); good = made.join("\u0001") === c.items.join("\u0001"); given = made.join(k === "spell" ? "" : " | ");
+    }
+    if (one) { R.locked = true; mark(good ? 1 : 3, good ? null : given); setMsg("Saved.", ""); paint(); meter(); advanceSoon(); return; }
+    if (good) {
+      R.locked = true; mark(R.tries === 0 && !R.queue ? 1 : 2, R.tries ? R.firstWrong : null);
+      slots().forEach(function (el) { el.classList.add("right"); el.classList.remove("on"); }); if (k === "copy") $("ta").readOnly = true; var pkb = $("stage").querySelector(".peek"); if (pkb) pkb.hidden = true; cheer(R.tries === 0); advanceSoon();
+    } else {
+      R.tries++; if (R.tries === 1) R.firstWrong = given;
+      if (R.tries >= 3) {
+        R.locked = true; mark(3, R.firstWrong);
+        if (k === "num") $("sum").innerHTML = '<span>' + c.ans + '</span>'; else if (k === "build") solveBuild(); else if (k === "shade") fillShade(c.need); else if (k === "copy") { $("ta").value = c.text; $("ta").readOnly = true; } else { R.seq = c.items.map(function (_, q) { return q; }); renderOrder(); }
+        setMsg("Three tries. Here is the answer. Look at it, then press Next.", "oops");
+      } else {
+        buzz(); setMsg((k === "build" ? (hint || "Not yet.") + " " : k === "shade" ? (c.given ? "Not yet. Is it the same amount as the first pizza? " : "Not yet. Count the slices again. ") : k === "copy" ? "Not quite the same. Check every word, the capital letter and the full stop. " : k === "spell" ? "Not yet. Look at the letters again. " : k === "order" ? "Not in the right order yet. " : "Not yet. ") + (R.tries === 1 ? "Try again." : "One more try."), "oops");
+        if (k === "num" || (k === "build" && R.ph > 0)) { slots().forEach(function (el) { el.classList.add("wrong"); }); R.vals = R.vals.map(function () { return ""; }); R.active = 0; setTimeout(function () { if (R && !R.locked) { slots().forEach(function (el) { el.classList.remove("wrong"); }); paint(); } }, 650); }
+        if (k === "order" || k === "spell") { R.seq = []; renderOrder(); }
+      }
+    }
+    paint(); meter();
+  }
+  function pickOpt(k, btn) {
+    var c = R.sec.cards[R.i]; if (R.locked) return;
+    var box = $("opts"), maxTries = Math.min(3, c.options.length - 1);
+    if (R.sec.oneTry) { R.locked = true; btn.classList.add("picked"); mark(k === c.correct ? 1 : 3, k === c.correct ? null : c.options[k]); setMsg("Saved.", ""); paint(); meter(); advanceSoon(); return; }
+    if (k === c.correct) { R.locked = true; btn.classList.add("right"); mark(R.tries === 0 && !R.queue ? 1 : 2, R.tries ? R.firstWrong : null); cheer(R.tries === 0); advanceSoon(); }
+    else {
+      R.tries++; btn.classList.add("wrong"); btn.disabled = true; if (R.tries === 1) R.firstWrong = c.options[k];
+      if (R.tries >= maxTries) { R.locked = true; box.children[c.correct].classList.add("right"); mark(3, R.firstWrong); setMsg("The green one is right. Read it, then press Next.", "oops"); }
+      else { buzz(); setMsg("Not that one. Try again.", "oops"); }
+    }
+    paint(); meter();
+  }
+  var soon = null;
+  function advanceSoon() { var at = R.i, sec = R.sec; clearTimeout(soon); soon = setTimeout(function () { if (R && R.sec === sec && R.i === at && R.locked) go(1); }, 750); }
+  function go(step) {
+    clearTimeout(soon);
+    var c = R.sec.cards[R.i];
+    if (step > 0 && c.k === "steps" && R.step < c.steps.length - 1) { R.step++; renderSteps(); paint(); return; }
+    if (step > 0 && !R.locked) {
+      if (c.k === "choice") { if (R.sec.oneTry && R.skipAsk) { R.locked = true; mark(3, "skipped"); meter(); } else { setMsg(R.sec.oneTry ? "Tap an answer. If you really do not know, press → again to skip it." : "Tap an answer first.", ""); R.skipAsk = true; return; } }
+      else if (c.k !== "info" && c.k !== "note") { check(); return; }
+    }
+    if (step > 0 && (c.k === "info" || c.k === "steps") && !rec(R.d, cid(R.sec, R.i))) mark(4);
+    var ord = order(), pos = ord.indexOf(R.i) + step; if (pos < 0) return;
+    if (pos >= ord.length) {
+      if (!R.queue) { for (var k = 0; k < R.sec.cards.length; k++) { var r = rec(R.d, cid(R.sec, k)); if (!r || !r.s) { open(k); setMsg(R.sec.cards[k].k === "note" ? "" : "You skipped this one. Have a go!", ""); return; } } }
+      if (R.sec.timed) finishWarm(); else endScreen(R.d, R.si); return;
+    }
+    open(ord[pos]);
+  }
+  function finishWarm() {
+    clearInterval(clockId); var s = st(R.d); if (s.warm && !s.warm.end) { s.warm.end = Math.min(Date.now(), s.warm.start + WARM_MS); touch(R.d); }
+    endScreen(R.d, R.si);
+  }
+
+  /* ---------- end of a part */
+  function tile(n, label) { var t = document.createElement("div"); t.className = "tile"; var b = document.createElement("b"); b.textContent = n; var s = document.createElement("span"); s.textContent = label; t.appendChild(b); t.appendChild(s); return t; }
+  function reviewRows(d, sec, src, list) {
+    var cards = (src || st(d)).cards || {}, again = [];
+    sec.cards.forEach(function (c, i) {
+      var r = cards[cid(sec, i)], s = r ? r.s : 0; if (s !== 2 && s !== 3) return; again.push(i);
+      var li = document.createElement("li"), q = document.createElement("span"); q.className = "q" + (c.k === "num" || c.k === "shade" || c.k === "build" ? " m" : "");
+      if (c.k === "choice") q.textContent = c.q + " → " + c.options[c.correct]; else if (c.k === "copy") q.textContent = "Copy: " + c.text; else if (c.k === "order" || c.k === "spell") q.textContent = c.q + " → " + c.items.join(c.k === "spell" ? "" : " "); else q.innerHTML = c.ans;
+      li.appendChild(q);
+      if (r.a) { var a = document.createElement("span"); a.className = "tagc o"; a.textContent = r.a === "skipped" ? "skipped" : "she put: " + r.a; li.appendChild(a); }
+      if (r.h) { var hh = document.createElement("span"); hh.className = "tagc"; hh.textContent = "looked at the picture"; li.appendChild(hh); }
+      var t = document.createElement("span"); t.className = "tagc" + (s === 3 ? " o" : ""); t.textContent = sec.oneTry ? "missed" : s === 3 ? (r.n === 1 ? "1 try" : (r.n || 3) + " tries") + ", then shown" : (r.n || 2) + " tries"; li.appendChild(t); list.appendChild(li);
+    });
+    return again;
+  }
+  function endScreen(d, i) {
+    clearInterval(clockId); var sec = secs(d)[i], o = secStats(d, sec), s = st(d), tiles = $("endTiles"), showRev = true; tiles.innerHTML = "";
+    if (sec.timed) {
+      var used = s.warm ? Math.round(((s.warm.end || Date.now()) - s.warm.start) / 1000) : 0;
+      $("endTitle").textContent = o.done === o.total ? "Warm-up finished!" : "Time's up!";
+      $("endLead").textContent = "You got to " + o.done + " of " + o.total + " in " + Math.floor(used / 60) + ":" + ("0" + used % 60).slice(-2) + ".";
+      tiles.appendChild(tile(o.done + "/" + o.total, "answered")); tiles.appendChild(tile(o.first, "right first time")); tiles.appendChild(tile(o.second + o.shown, "to look at"));
+    } else if (sec.place) {
+      var L = ladder(d), first = null; secs(d).forEach(function (x) { if (x.rung === L.start) first = x; });
+      $("endTitle").textContent = "Thank you!"; $("endLead").textContent = L.placeDone && first ? "Now we know where to start: " + first.title + (/[?!.]$/.test(first.title) ? "" : ".") : "You can finish the check later."; showRev = false;
+    } else {
+      $("endTitle").textContent = o.later ? sec.title + ": on to the next" : sec.title + " is done!";
+      $("endLead").textContent = o.later ? "You left " + o.later + " job" + (o.later > 1 ? "s" : "") + " to come back to. It is marked ↩ on your day." : "";
+      if (o.scored) { tiles.appendChild(tile(o.first + "/" + o.scored, "right first time")); tiles.appendChild(tile(o.second, "more tries")); tiles.appendChild(tile(o.shown, "shown after 3")); }
+      if (sec.rung) { var g = gate(sec, s.cards || {}); if (g.done) {
+        $("endTitle").textContent = g.pass ? "Step " + sec.rung + " passed! ★" : "Step " + sec.rung + ": more practice";
+        $("endLead").textContent = (g.pass ? "You got " + g.first + " of the " + g.n + " proof questions right first time." : "You got " + g.first + " of the " + g.n + " proof questions right first time. You need " + g.need + ". You will do this step again another day. Show the ones below to a grown-up.") + (o.later ? " You left " + o.later + " job" + (o.later > 1 ? "s" : "") + " to come back to." : ""); } }
+    }
+    tiles.hidden = !tiles.children.length;
+    var list = $("endList"); list.innerHTML = ""; var again = showRev ? reviewRows(d, sec, null, list) : []; $("endPanel").hidden = again.length === 0;
+    var all = secs(d), nx = nextSec(d), btn = $("endNext");
+    if (nx === -1) { btn.textContent = DAYS[d][1] + " is finished!"; btn.onclick = function () { openDay(d); }; }
+    else { btn.textContent = "Next: " + all[nx].title + " →"; btn.onclick = function () { openSec(d, nx); }; }
+    R = null; show("vEnd");
+  }
+
+  /* ---------- papá's view */
+  var papaUnsub = null, papaTimer = null, papaAsk = -1;
+  function stopPapa(v) { if (v !== "vPapa" && papaUnsub) { papaUnsub(); papaUnsub = null; clearTimeout(papaTimer); } }
+  function openPapa() {
+    if (SITE && !lsGet("hs-papa")) { showGate("papa"); return; }
+    show("vPapa"); papaAsk = -1; renderPapa();
+    if (!db) { $("papaNote").textContent = dbTried ? "This device is not connected to the shared record, so this shows only what was done on this device." : "Connecting…"; return; }
+    $("papaNote").textContent = "Loading her work…"; var sig = null;
+    papaTimer = setTimeout(function () { $("papaNote").textContent = "Can't reach the saved work yet. What you see may be out of date."; }, 10000);
+    papaUnsub = db.watch(function (docs, live) {
+      docs.forEach(function (doc) { for (var d = 0; d < DAYS.length; d++) if (doc.id === docId(d)) { remote[d] = doc.data; adopt(d, remote[d]); } });
+      if (live) { clearTimeout(papaTimer); $("papaNote").textContent = "Live. This updates while she works on any device."; }
+      var now = docs.map(function (doc) { return doc.id + ":" + ((doc.data && doc.data.updated) || 0); }).sort().join("|"); if (now === sig) return; sig = now;
+      renderPapa();
+    }, function (e) { clearTimeout(papaTimer); if (badCode(e, "papa")) return; $("papaNote").textContent = "The saved work can't be reached right now. Showing this device only."; });
+  }
+  function weekExport() {
+    var out = { app: "ravi-school-days", week: WEEK, build: BUILD, exported: new Date().toISOString(), days: {} };
+    DAYS.forEach(function (day, d) { var src = (remote[d] && (remote[d].updated || 0) >= (st(d).updated || 0)) ? remote[d] : st(d); if (src && (Object.keys(src.cards || {}).length || src.warm)) out.days[day[0]] = src; });
+    return JSON.stringify(out);
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (ok, no) { var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); if (done) ok(); else no(); });
+  }
+  function renderPapa() {
+    var box = $("papaRows"); box.innerHTML = "";
+    var cp = document.createElement("button"); cp.className = "wide ghost"; cp.textContent = "Copy this week's results for Claude";
+    cp.addEventListener("click", function () { copyText(weekExport()).then(function () { cp.textContent = "Copied. Paste it into your chat with Claude."; }, function () { cp.textContent = "Could not copy on this device."; }); });
+    box.appendChild(cp);
+    DAYS.forEach(function (day, d) {
+      var src = (remote[d] && (remote[d].updated || 0) >= (st(d).updated || 0)) ? remote[d] : st(d);
+      var started = src && (Object.keys(src.cards || {}).length || src.warm);
+      var p = document.createElement("div"); p.className = "panel"; var h = document.createElement("h2"); h.textContent = day[1]; p.appendChild(h);
+      if (!started) { var m = document.createElement("p"); m.className = "muted"; m.textContent = "Not started."; p.appendChild(m); box.appendChild(p); return; }
+      var when = document.createElement("p"); when.className = "muted"; when.textContent = "Last worked on " + new Date(src.updated).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); p.appendChild(when);
+      var Ld = ladder(d, src);
+      if (Ld.has && Ld.placeDone) {
+        var fl = document.createElement("p"); fl.className = "typed"; var fs = document.createElement("small"); fs.textContent = "Fractions ladder"; fl.appendChild(fs);
+        var missed = [], gates = []; for (var q = 1; q <= 6; q++) { if (Ld.miss[q]) missed.push("Step " + q + " (" + Ld.miss[q] + " of " + Ld.of[q] + ")"); var gg = Ld.gates[q]; if (gg && gg.done) gates.push("Step " + q + (gg.pass ? " passed, " : " NOT passed, ") + gg.first + " of " + gg.n + " first try" + (gg.pass ? "" : " (needs " + gg.need + ")")); }
+        fl.appendChild(document.createTextNode("The check put her on Step " + Ld.start + ". Missed in the check: " + (missed.length ? missed.join(", ") : "nothing") + "." + (gates.length ? " " + gates.join(". ") + "." : ""))); p.appendChild(fl);
+      }
+      secs(d).forEach(function (sec) {
+        var o = secStats(d, sec, src); if (!o.done && !(sec.timed && src.warm)) return;
+        var h3 = document.createElement("h3"); h3.textContent = sec.title + " "; var sp2 = document.createElement("span"), bits = [];
+        if (sec.timed && src.warm) { var used = Math.round(((src.warm.end || Date.now()) - src.warm.start) / 1000); bits.push((src.warm.end ? "" : "in progress · ") + "reached " + o.done + " of " + o.total + " in " + Math.floor(used / 60) + ":" + ("0" + used % 60).slice(-2)); }
+        else if (o.done < o.total) bits.push(o.done + " of " + o.total + " cards");
+        if (o.scored) bits.push(sec.oneTry ? o.first + " right, " + o.shown + " missed (one try each)" : o.first + " right first time, " + o.second + " after more tries, " + o.shown + " shown after 3 tries");
+        if (o.peeks) bits.push("looked at the picture: " + o.peeks);
+        if (o.types) bits.push("typed: " + o.typed + " of " + o.types); if (o.notes) bits.push("ticked: " + o.ticked + " of " + o.notes); if (o.later) bits.push(o.later + " left for later");
+        sp2.textContent = bits.join(" · "); h3.appendChild(sp2); p.appendChild(h3);
+        var ul = document.createElement("ul"); ul.className = "rev"; reviewRows(d, sec, src, ul); if (ul.children.length) p.appendChild(ul);
+        sec.cards.forEach(function (c, i) { if (c.k !== "type") return; var r = (src.cards || {})[cid(sec, i)]; if (!r) return; var el = document.createElement("p"); el.className = "typed"; var sm = document.createElement("small"); sm.textContent = "⌨ " + c.q; el.appendChild(sm); el.appendChild(document.createTextNode(r.s === 5 ? "↩ left for later" : (r.a || ""))); p.appendChild(el); });
+        sec.cards.forEach(function (c, i) { if (c.k !== "note") return; var r = (src.cards || {})[cid(sec, i)]; if (r && r.s === 4) return; if (!o.done) return; var li = document.createElement("p"); li.className = "muted"; li.textContent = (r && r.s === 5 ? "↩ come back later: " : "☐ not ticked: ") + c.text.slice(0, 70) + (c.text.length > 70 ? "…" : ""); p.appendChild(li); });
+      });
+      var reset = document.createElement("button"); reset.className = "wide warn"; reset.textContent = papaAsk === d ? "Tap again to erase " + day[1] + "'s work for good" : "Reset " + day[1];
+      reset.addEventListener("click", function () { if (papaAsk !== d) { papaAsk = d; renderPapa(); return; } papaAsk = -1; state[d] = blank(); state[d].updated = Date.now(); state[d].reset = true; remote[d] = JSON.parse(JSON.stringify(state[d])); try { localStorage.setItem("ravi-day-" + docId(d), JSON.stringify(state[d])); } catch (e) {} if (db) db.save(docId(d), JSON.parse(JSON.stringify(state[d]))).then(renderPapa, renderPapa); else renderPapa(); });
+      p.appendChild(reset); box.appendChild(p);
+    });
+  }
+
+  /* ================= wiring ================= */
+  $("pad").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) press(b.getAttribute("data-k")); });
+  $("stage").addEventListener("click", function (e) {
+    if (!R || R.locked) return;
+    var pk = e.target.closest(".peek"); if (pk) { R.peeked = true; pk.hidden = true; var pb = $("peekBox"); if (pb) pb.hidden = false; return; }
+    var sl = e.target.closest(".slot"); if (sl) { R.active = +sl.getAttribute("data-i"); paint(); return; }
+    var cb = e.target.closest(".cuts button"); if (cb) { var u = +cb.parentNode.getAttribute("data-u"), kk = +cb.getAttribute("data-k"); R.fig.k[u] = R.fig.k[u] === kk ? 1 : kk; drawFig("live"); setMsg("", ""); return; }
+    var nl = e.target.closest("svg.nl.tap");
+    if (nl) { var bx = nl.getBoundingClientRect(), max = +nl.getAttribute("data-max"), snap = +nl.getAttribute("data-snap"), v = ((e.clientX - bx.left) / bx.width * 300 - 18) / 264 * max; v = Math.max(0, Math.min(max, v)); if (snap) v = Math.round(v * snap) / snap; R.fig.pos = v; R.skipAsk = false; nl.querySelector(".nlm").setAttribute("cx", (18 + 264 * v / max).toFixed(2)); nl.querySelector(".nlfill").setAttribute("width", (264 * v / max).toFixed(2)); setMsg("", ""); return; }
+    var w = e.target.closest("svg.tap .w"); if (w) { var k = w.getAttribute("data-s"); if (R.picked[k]) { delete R.picked[k]; w.classList.remove("on"); } else { R.picked[k] = 1; w.classList.add("on"); } setMsg("", ""); }
+  });
+  $("tick").addEventListener("click", function () { var on = !$("tick").classList.contains("on"); setTick(on, false); if (on) mark(4); else unmark(); meter(); });
+  $("later").addEventListener("click", function () { var on = !$("later").classList.contains("on"), isType = R.sec.cards[R.i].k === "type"; setTick(false, on); if (on) { R.tries = 0; mark(5); } else unmark(); if (isType) { R.locked = on; paint(); } meter(); });
+  $("btnMain").addEventListener("click", function () { go(1); });
+  $("btnPrev").addEventListener("click", function () { go(-1); });
+  $("btnNext").addEventListener("click", function () { go(1); });
+  $("runBack").addEventListener("click", function () { clearInterval(clockId); var d = R.d; R = null; openDay(d); });
+  $("dayBack").addEventListener("click", renderHome);
+  $("endBack").addEventListener("click", function () { openDay(curDay); });
+  $("startBack").addEventListener("click", function () { openDay(curDay); });
+  $("btnStartWarm").addEventListener("click", function () { st(curDay).warm = { start: Date.now(), end: 0 }; touch(curDay); run(curDay, 0); });
+  $("btnPapa").addEventListener("click", openPapa);
+  $("papaBack").addEventListener("click", renderHome);
+  document.addEventListener("keydown", function (e) {
+    if (!R || $("vRun").hidden || (e.target && e.target.tagName === "TEXTAREA")) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") { e.preventDefault(); press("del"); } else if (e.key === "Tab") { e.preventDefault(); press("tab"); }
+    else if (e.key === "Enter") { e.preventDefault(); if (!$("btnMain").disabled) $("btnMain").click(); } else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && db) for (var d = 0; d < DAYS.length; d++) if (timers[d]) { clearTimeout(timers[d]); timers[d] = null; push(d); } });
+
+  $("gateGo").addEventListener("click", tryGate);
+  $("gateIn").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryGate(); } });
+  $("gateBack").addEventListener("click", renderHome);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkBuild(); });
+
+  renderHome(); connect();
+  window.__school = { secs: secs, st: st, setWarmMs: function (ms) { WARM_MS = ms; }, ladder: ladder, cur: function () { return R && { sec: R.sec.id, i: R.i, ph: R.ph, locked: R.locked, step: R.step, tries: R.tries, k: R.fig ? R.fig.k.slice() : null }; } };
+})();
+</script>
+</body>
+</html>

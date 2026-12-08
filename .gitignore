@@ -1,0 +1,6 @@
+# written on the server by the deploy; holds the two codes
+public/config.php
+# her saved work lives only on the server
+public/data/days/
+tests/shots/
+node_modules/

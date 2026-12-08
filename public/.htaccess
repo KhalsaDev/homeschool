@@ -1,0 +1,8 @@
+# Apache only. Other servers ignore this file; the site still works, and the saved work stays private, without it.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "^(index\.html|version\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
