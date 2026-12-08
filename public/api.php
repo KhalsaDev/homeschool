@@ -5,7 +5,11 @@
  * One JSON document per school day, kept in data/days/. Every request is a POST with a JSON body that carries a code.
  *   family code  -> check, list, save
  *   papá's code  -> the same, plus delete
- * The two codes live in config.php, which the deploy writes from GitHub secrets. That file is never in the repository.
+ *
+ * The two codes and the saved work live in a folder called "homeschool-private", placed anywhere ABOVE this file's folder
+ * (best: next to public_html, so it is outside the website). It holds config.php and, once she has worked, days/.
+ * Nothing in the repository ever writes there, so a deploy that replaces the whole site folder cannot touch her work.
+ * Without that folder, config.php and data/days/ beside this file are used instead.
  */
 declare(strict_types=1);
 
@@ -42,7 +46,20 @@ function stamp(?object $doc): float
     return $doc !== null && isset($doc->updated) && is_numeric($doc->updated) ? (float) $doc->updated : 0.0;
 }
 
-$cfgFile = __DIR__ . '/config.php';
+function privateDir(): ?string
+{
+    $dir = __DIR__;
+    for ($i = 0; $i < 6; $i++) {
+        $up = dirname($dir);
+        if ($up === $dir) break;
+        $dir = $up;
+        if (@is_file($dir . '/homeschool-private/config.php')) return $dir . '/homeschool-private';
+    }
+    return null;
+}
+
+$private = privateDir();
+$cfgFile = $private !== null ? $private . '/config.php' : __DIR__ . '/config.php';
 if (!is_file($cfgFile)) out(503, ['ok' => false, 'error' => 'not_configured']);
 $cfg = require $cfgFile;
 if (!is_array($cfg) || empty($cfg['family']) || empty($cfg['papa'])) out(503, ['ok' => false, 'error' => 'not_configured']);
@@ -62,7 +79,7 @@ if ($role === '') {
     out(401, ['ok' => false, 'error' => 'bad_code']);
 }
 
-$dir = isset($cfg['data_dir']) && is_string($cfg['data_dir']) && $cfg['data_dir'] !== '' ? rtrim($cfg['data_dir'], '/') : __DIR__ . '/data/days';
+$dir = isset($cfg['data_dir']) && is_string($cfg['data_dir']) && $cfg['data_dir'] !== '' ? rtrim($cfg['data_dir'], '/') : ($private !== null ? $private . '/days' : __DIR__ . '/data/days');
 if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) out(500, ['ok' => false, 'error' => 'no_data_dir']);
 
 $action = isset($in->action) && is_string($in->action) ? $in->action : '';

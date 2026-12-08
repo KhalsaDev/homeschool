@@ -1,8 +1,10 @@
 // End to end against the real PHP endpoint. Start it first:
 //   printf "<?php\nreturn ['family' => 'fam-test', 'papa' => 'papa-test'];\n" > public/config.php
 //   php -S 127.0.0.1:8123 -t public        (then)  node tests/site.js
+// To test the private-folder layout instead, serve a copy of public/ from a folder that has homeschool-private/config.php above it,
+// and pass DATA_DIR (that folder's days/) and VERSION_FILE (the served version.json).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const URL = process.env.APP_URL || 'http://127.0.0.1:8123/'; const DATA = path.resolve(__dirname, '../public/data/days');
+const URL = process.env.APP_URL || 'http://127.0.0.1:8123/'; const DATA = process.env.DATA_DIR || path.resolve(__dirname, '../public/data/days');
 const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' | ' + extra : '')); if (!cond) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch(); const errs = [];
@@ -24,8 +26,8 @@ const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + nam
   ok('her work is saved on the server', fs.existsSync(file), fs.existsSync(file) ? fs.readFileSync(file, 'utf8').slice(0, 60).replace(/\n/g, ' ⏎ ') : '');
   const direct = await kid.evaluate(async () => { const r = await fetch('data/days/w2026-12-07_tue.json.php'); return { status: r.status, len: (await r.text()).length }; });
   ok('the saved file shows nothing when fetched directly', direct.len === 0 || direct.status >= 400, JSON.stringify(direct));
-  const cfg = await kid.evaluate(async () => { const r = await fetch('config.php'); return (await r.text()).length; });
-  ok('config.php shows nothing when fetched directly', cfg === 0);
+  const cfg = await kid.evaluate(async () => { const r = await fetch('config.php'); return { status: r.status, len: (await r.text()).length }; });
+  ok('config.php gives nothing away when fetched directly', cfg.len === 0 || cfg.status === 404, JSON.stringify(cfg));
   const get = await kid.evaluate(async () => { const r = await fetch('api.php'); return r.status; }); ok('api refuses GET', get === 405);
   ok('api refuses a bad code', (await post(kid, { action: 'list', code: 'x' })).status === 401);
   ok('family code cannot delete', (await post(kid, { action: 'delete', code: 'fam-test', id: 'w2026-12-07_tue' })).status === 403);
@@ -62,7 +64,7 @@ const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + nam
   ok('she is not asked for the code again', await kid.isVisible('#vHome'));
 
   // ---- a new build is picked up once, without a reload loop
-  const vfile = path.resolve(__dirname, '../public/version.json'); const keep = fs.readFileSync(vfile, 'utf8'); let loads = 0; kid.on('load', () => loads++);
+  const vfile = process.env.VERSION_FILE || path.resolve(__dirname, '../public/version.json'); const keep = fs.readFileSync(vfile, 'utf8'); let loads = 0; kid.on('load', () => loads++);
   fs.writeFileSync(vfile, JSON.stringify({ v: 'next-build' })); await kid.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await kid.waitForTimeout(1500);
   await kid.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await kid.waitForTimeout(1200); fs.writeFileSync(vfile, keep);
   ok('a new build reloads the page once', loads === 1, 'reloads: ' + loads);

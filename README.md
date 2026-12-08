@@ -4,26 +4,31 @@ Ravi's daily lessons as a small website: a timed warm-up, a memory quiz on yeste
 
 No accounts. She types the **family code** once per device. Papá's view asks for **papá's code**.
 
-## One-time setup
+## How it gets online
 
-1. **Hosting.** Create the subdomain `homeschool.khalsa.dev` on any PHP host (PHP 7.4 or newer). Note the folder it serves from.
-2. **Repository secrets** (GitHub → this repo → Settings → Secrets and variables → Actions):
+```
+push to main  ->  the Publish workflow copies public/ to the "deploy" branch  ->  Hostinger pulls that branch into the subdomain's folder
+```
 
-   | Secret | What it is |
-   |---|---|
-   | `DEPLOY_HOST` | SFTP host name |
-   | `DEPLOY_USER` | SFTP user |
-   | `DEPLOY_PASSWORD` | SFTP password (leave out if you use a key) |
-   | `DEPLOY_SSH_KEY` | Private key, instead of a password |
-   | `DEPLOY_PORT` | Only if it is not 22 |
-   | `DEPLOY_PATH` | The folder the subdomain serves from, for example `/home/you/homeschool.khalsa.dev` |
-   | `FAMILY_CODE` | What Ravi types. Something she can remember, eight characters or more |
-   | `PAPA_CODE` | What papá types. Different from the family code |
+The `deploy` branch holds only the site files, at its top level. Nothing has to be built on the server and no secrets are stored in GitHub.
 
-3. **Deploy.** Actions → Deploy → Run workflow. After that, every push to `main` that changes `public/` deploys by itself.
+## One-time setup (Hostinger)
+
+1. **Subdomain.** Create `homeschool.khalsa.dev`.
+2. **Private folder.** In File Manager, go to the folder that contains the `public_html` the subdomain lives in (for example `domains/khalsa.dev/`). Create a folder there named `homeschool-private`, and inside it a file `config.php`:
+
+   ```php
+   <?php
+   return ['family' => 'the code Ravi types', 'papa' => 'the code papá types'];
+   ```
+
+   The two codes must be different. Her saved work will appear in `homeschool-private/days/`.
+3. **Git.** In hPanel's Git integration, connect `KhalsaDev/homeschool`, choose the branch **`deploy`**, and set the deploy directory to the subdomain's folder (not the main site's `public_html`).
 4. **Her phone.** Open the site, type the family code, then add it to the home screen.
 
-If the host offers FTPS but not SFTP, change `sftp://` to `ftps://` in `.github/workflows/deploy.yml`.
+Why the private folder: Hostinger replaces the files in the deploy directory on each deploy. The codes and her saved work sit outside that directory, and outside the website, so a deploy cannot touch them and a browser cannot reach them.
+
+`api.php` looks for a folder named `homeschool-private` in each folder above its own, up to six levels. If there is none, it falls back to `config.php` and `data/days/` beside itself, which suits a plain upload of `public/` by SFTP.
 
 ## Publishing a day's lessons
 
@@ -41,18 +46,17 @@ Open pages check `version.json` and reload themselves when a new build is live, 
 |---|---|
 | `src/app.html` | The whole app in one file: styles, markup, lesson content and the engine |
 | `tools/build.py` | Wraps `src/app.html` into `public/index.html` and stamps the build |
-| `public/` | Exactly what is on the server |
+| `public/` | Exactly what goes on the server |
 | `public/api.php` | Saves and loads one JSON document per school day |
-| `public/data/days/` | Her saved work. Exists only on the server |
+| `.github/workflows/publish.yml` | Copies `public/` to the `deploy` branch |
 | `tests/` | Playwright walk-throughs of the lessons, and an end-to-end test of the site |
 
 `src/app.html` also runs unchanged as a Claude artifact; there it saves to the artifact's own database instead of `api.php`.
 
 ## Saved work and privacy
 
-- Each day is one file, `data/days/w<monday's date>_<day>.json.php`. It holds her answers and the time of each one. Nothing else.
-- Every saved file starts with `<?php exit; ?>`, so fetching it by address returns nothing, on any server. `config.php` returns nothing either.
-- The deploy never deletes anything on the server and skips `data/days/`.
+- Each day is one file, `days/w<monday's date>_<day>.json.php`. It holds her answers and the time of each one. Nothing else.
+- Every saved file starts with `<?php exit; ?>`, so even inside a website folder, fetching it by address returns nothing.
 - Pages are marked `noindex`, and `robots.txt` asks crawlers to stay away.
 - Reset in papá's view saves an empty, newer copy of that day, so her device adopts it the next time she opens the app.
 - "Copy this week's results for Claude" in papá's view puts the week's records on the clipboard, to paste into the chat when the next day's lessons are built.
