@@ -1,8 +1,12 @@
 name: Publish
 
 # The project lives on the "source" branch. This copies its public/ folder to "main" whenever it changes.
-# The web host (Hostinger's Git integration) is connected to main and puts it online on every push,
-# so main holds nothing but the site's files, at its top level.
+#
+# IMPORTANT: Hostinger's Git integration deploys main into the MAIN site's public_html (khalsa.dev),
+# and the subdomain homeschool.khalsa.dev is served from public_html/homeschool. So main must hold
+# exactly one thing: a folder named homeschool/ with the site's files in it. Anything at the top level
+# of main lands on the khalsa.dev home page. (It did once, on 8 Dec 2026.)
+#
 # No secrets are needed: the codes and her saved work live on the server, outside the site folder.
 
 on:
@@ -30,6 +34,7 @@ jobs:
       - name: Update main, the branch the host deploys
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_DIR: homeschool
         run: |
           set -euo pipefail
           remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -40,14 +45,16 @@ jobs:
             git -C "$RUNNER_TEMP/out" init --quiet --initial-branch main
             git -C "$RUNNER_TEMP/out" remote add origin "$remote"
           fi
-          # the branch becomes an exact copy of public/ (history is kept, so the host can simply pull)
+          # main becomes exactly one folder, homeschool/, holding a copy of public/ (history is kept, so the host can simply pull)
           find "$RUNNER_TEMP/out" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a public/. "$RUNNER_TEMP/out/"
+          mkdir "$RUNNER_TEMP/out/$SITE_DIR"
+          cp -a public/. "$RUNNER_TEMP/out/$SITE_DIR/"
           cd "$RUNNER_TEMP/out"
+          if [ "$(ls -A | grep -v -x -e .git -e "$SITE_DIR" | wc -l)" != "0" ]; then echo "::error::main must contain only $SITE_DIR/"; exit 1; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "Nothing changed in public/."; exit 0; fi
-          git commit --quiet -m "Site $(tr -d '\n' < version.json) from ${GITHUB_SHA::7}"
+          git commit --quiet -m "Site $(tr -d '\n' < "$SITE_DIR/version.json") from ${GITHUB_SHA::7}"
           git push --quiet origin main
           echo "Published $(git rev-parse --short HEAD) to main."

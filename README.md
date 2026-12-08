@@ -13,7 +13,9 @@ push to source  ->  the Publish workflow copies public/ to main  ->  Hostinger p
 Two branches, two jobs:
 
 - **`source`** is the project: the app, the tools, the tests, this file. All work happens here.
-- **`main`** is what Hostinger deploys. It holds only the site's files, at its top level, and only the workflow writes to it.
+- **`main`** is what Hostinger deploys, and only the workflow writes to it. It holds exactly one folder, `homeschool/`, with the site's files inside.
+
+**Why the folder matters.** Hostinger's Git connection deploys `main` into the main site's `public_html` (khalsa.dev). The subdomain is served from `public_html/homeschool`. Anything at the top level of `main` would land on the khalsa.dev home page; inside `homeschool/` it lands in the subdomain's folder and nowhere else. If the Hostinger deploy directory is ever changed to the subdomain's own folder, change `SITE_DIR` handling in the workflow in the same step, so the files move back to the top level of `main`.
 
 Nothing has to be built on the server and no secrets are stored in GitHub.
 
@@ -28,7 +30,7 @@ Nothing has to be built on the server and no secrets are stored in GitHub.
    ```
 
    The two codes must be different. Her saved work will appear in `homeschool-private/days/`.
-3. **Git.** In hPanel's Git integration, connect `KhalsaDev/homeschool`, branch `main`, and set the deploy directory to the subdomain's folder (not the main site's `public_html`).
+3. **Git.** hPanel's Git integration on khalsa.dev is connected to `KhalsaDev/homeschool`, branch `main`, deploy directory `public_html`. See "Why the folder matters" above.
 4. **Her phone.** Open the site, type the family code, then add it to the home screen.
 
 Why the private folder: Hostinger replaces the files in the deploy directory on each deploy. The codes and her saved work sit outside that directory, and outside the website, so a deploy cannot touch them and a browser cannot reach them.
@@ -53,7 +55,7 @@ Open pages check `version.json` and reload themselves when a new build is live, 
 | `tools/build.py` | Wraps `src/app.html` into `public/index.html` and stamps the build |
 | `public/` | Exactly what goes on the server |
 | `public/api.php` | Saves and loads one JSON document per school day |
-| `.github/workflows/publish.yml` | Copies `public/` to `main` |
+| `.github/workflows/publish.yml` | Copies `public/` into `homeschool/` on `main` |
 | `tests/` | Playwright walk-throughs of the lessons, and an end-to-end test of the site |
 
 `src/app.html` also runs unchanged as a Claude artifact; there it saves to the artifact's own database instead of `api.php`.
