@@ -275,7 +275,7 @@ svg.nl.tap { cursor: pointer; }
 (function () {
   "use strict";
   var WEEK = "w2026-12-07";
-  var BUILD = "20261209-164413";   /* stamped by tools/build.py */
+  var BUILD = "20261209-165311";   /* stamped by tools/build.py */
   var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
   var WARM_MS = 5 * 60 * 1000;
   var PATTERN = ["mul","pic","add","div","mul","peq","same","mul","add","eq","div","pic","mul","simp","of","add","peq","same","mul","div","mixed","pic","eq","add","simp","mul","peq","same","div","of"];
@@ -963,6 +963,93 @@ svg.nl.tap { cursor: pointer; }
       { id: "nums", title: "Number workout", sub: "Big numbers, no fractions", cards: [
         nw(46, "×", 7), nw(38, "×", 6), nw(59, "×", 4), nw(72, "×", 8), nw(457, "+", 268), nw(609, "+", 294), nw(832, "−", 465), nw(700, "−", 238),
         nw(91, "÷", 7), nw(108, "÷", 9), nw(156, "÷", 6), nw(175, "÷", 5), hole(true, 8, "×", 72), hole(false, 6, "×", 54), hole(true, 7, "÷", 9), hole(false, 38, "+", 100)
+      ] },
+      { id: "vocab", title: "Vocabulary", sub: "Six words about wind", cards: [
+        info('<div class="prose"><h3>Six words about wind</h3><dl><dt>breeze</dt><dd>a light, gentle wind</dd><dt>gust</dt><dd>a sudden, strong rush of wind</dd><dt>calm</dt><dd>still, with no wind</dd><dt>direction</dt><dd>the way something moves or points</dd><dt>temperature</dt><dd>how hot or cold something is</dd><dt>escape</dt><dd>to get out or get away</dd></dl>' + P("Look at each spelling carefully. Next you will build them from letters.") + '</div>'),
+        spell("gust", "Spell the word: a sudden, strong rush of wind"), spell("calm", "Spell the word: still, with no wind"), spell("breeze", "Spell the word: a light, gentle wind"),
+        spell("escape", "Spell the word: to get out or get away"), spell("direction", "Spell the word: the way something moves or points"), spell("temperature", "Spell the word: how hot or cold something is"),
+        choice("The flag hung straight down. There was no wind at all. The air was…", ["calm", "a gust", "a direction"], 0),
+        choice("A sudden ______ blew my hat off.", ["temperature", "gust", "calm"], 1),
+        choice("A thermometer measures…", ["direction", "breeze", "temperature"], 2),
+        choice("A light ______ moved the curtains.", ["breeze", "escape", "direction"], 0),
+        choice("North, south, east and west: each one is a…", ["gust", "direction", "temperature"], 1),
+        choice("Lift the lid and let the steam…", ["calm", "breeze", "escape"], 2),
+        ordr("Put the words in order to make a sentence.", ["A", "cool", "breeze", "blew", "in", "from", "the", "sea."]),
+        ordr("Put the words in order to make a sentence.", ["The", "temperature", "drops", "when", "the", "sun", "goes", "down."]),
+        note("Write each of the six words once from memory. Then write two sentences of your own: use “gust” in one and “temperature” in the other.")
+      ] },
+      { id: "sci", title: "Reading and Science", sub: "Zuni and the wind", cards: [
+        info('<div class="prose"><h3>Zuni and the wind</h3>' + P("The next morning the cottonwood by the window was waving its bare branches.") + P("Zuni watched it with all three eyes. “Who is pushing the tree?”") + P("“Nobody,” said Ravi. “That is the wind.”") + P("“And what is wind?”") + P("“Air that is moving,” said Ravi. “You learned the reason yesterday. You just do not know it yet.”") + '</div>'),
+        info('<div class="prose">' + P("Ravi pointed at the ground outside. “The sun warms the ground. The ground warms the air just above it. What does warm air do?”") + P("“It expands. It gets lighter. It <b>rises</b>,” said Zuni, pleased with herself.") + P("“Right. But when that air goes up, it cannot leave an empty hole behind. Cooler, heavier air from nearby slides in along the ground to take its place.”") + P("“That sliding air is the <b>wind</b>. Warm air goes up, cool air moves in. That is all wind is.”") + '</div>'),
+        info('<div class="prose">' + P("“Think of a beach on a sunny day,” Ravi went on. “Land warms up faster than water. By the afternoon they have different <b>temperatures</b>: the land is hot and the sea is still cool.”") + P("“The air over the hot land rises,” said Zuni slowly. “So the cool air over the sea… slides in toward the land?”") + P("“Yes! People on the beach feel a cool wind blowing in from the water. It is called a <b>sea breeze</b>.”") + P("“And at night?”") + P("“At night the land cools down faster than the sea. Now the sea is the warmer one, so the air turns around and blows from the land out to the sea.”") + '</div>'),
+        info('<div class="prose">' + P("“Prove it,” said Zuni. She had learned that from Ravi.") + P("Ravi tore off a thin strip of tissue paper. The kitchen was warm and the porch outside was freezing. She opened the door just a crack.") + P("She held the strip near the <b>bottom</b> of the gap. It blew <b>into</b> the kitchen. Cold, heavy air was pouring in along the floor.") + P("Then she held it near the <b>top</b> of the gap. It blew <b>out</b>, toward the porch. Warm, light air was <b>escaping</b> up high.") + P("“A tiny wind,” whispered Zuni. “One door, two <b>directions</b>.”") + '</div>'),
+        info('<div class="prose">' + P("“One more thing,” said Ravi. “We name a wind for where it comes <b>from</b>. A north wind comes from the north. A sea breeze comes from the sea.”") + P("“A light wind is a <b>breeze</b>. A sudden, strong push of wind is a <b>gust</b>. And when the air is not moving at all, we say it is <b>calm</b>.”") + P("Zuni looked at the waving tree for a long time. “So somewhere out there the ground is warm and the air is going up,” she said, “and all this air is rushing over to fill the gap.”") + P("“That is it,” said Ravi.") + P("“On my planet,” said Zuni, “we would say the sky is breathing.”") + '</div>'),
+        choice("What is wind?", ["Air that is moving", "Trees waving", "Clouds pushing each other"], 0),
+        choice("What warms the air near the ground?", ["The moon", "The ground, after the sun has warmed it", "The wind"], 1),
+        choice("When warm air rises, what moves in to take its place?", ["Nothing", "Even warmer air", "Cooler, heavier air"], 2),
+        choice("On a sunny afternoon at the beach, which is hotter?", ["The land", "The sea", "They are the same"], 0),
+        choice("So which way does a sea breeze blow?", ["From the land to the sea", "From the sea to the land", "Straight up"], 1),
+        choice("At the BOTTOM of the door, which way did the tissue blow?", ["Into the warm kitchen", "Out to the cold porch", "It did not move"], 0),
+        choice("Why did it blow OUT at the top?", ["Cold air was pouring in up there", "Ravi blew on it", "Warm, light air was escaping up high"], 2),
+        choice("A west wind comes…", ["from the west", "from the east", "from above"], 0),
+        tf("Land warms up faster than water.", true), tf("At night, the breeze blows from the sea to the land.", false), tf("A gust is a sudden, strong push of wind.", true), tf("Trees make the wind by waving.", false),
+        ordr("Put the making of a sea breeze in order.", ["The sun warms the land.", "The land warms the air above it.", "The warm air rises.", "Cool air slides in from the sea."]),
+        note("In your own words: what makes the wind blow? Use the words warm, rises and cool."),
+        note("Draw a beach on a sunny afternoon: the sun, the land and the sea. Add arrows to show which way the air moves, and label the sea breeze.", "Draw it"),
+        note("With a grown-up, try the door and the strip of tissue: the bottom of the gap, then the top. It works best when it is cold outside. Tick this when you have tried it, or leave it for later.", "Experiment at home")
+      ] },
+      { id: "copy", title: "Copy of the day", sub: "Best handwriting", cards: [
+        note("Copy these two sentences twice each in your best handwriting: “The sun warms the land, and the warm air rises.” “Cool air slides in, and we feel the wind.”")
+      ] },
+      { id: "gram", title: "Grammar and Writing", sub: "Bigger, biggest: comparing", cards: [
+        info('<div class="prose"><h3>Comparing: -er and -est</h3>' + P("To compare <b>two</b> things, add <b>-er</b> and use <b>than</b>: Warm air is light<b>er than</b> cool air.") + P("To pick the top one out of <b>three or more</b>, add <b>-est</b>: Death Valley is the hott<b>est</b> place in North America.") + '<div class="box">Most words: cold → cold<b>er</b> → cold<b>est</b><br>Short word, one vowel + one consonant at the end: double it. hot → ho<b>tt</b>er → ho<b>tt</b>est<br>Ends in y: change y to i. windy → wind<b>ier</b> → wind<b>iest</b></div>' + P("Long words use <b>more</b> and <b>most</b> instead: more careful, most beautiful. Never both together: not “more warmer”.") + '</div>'),
+        choice("hot → ?", ["hoter", "hotter", "more hot"], 1),
+        choice("windy → ?", ["windier", "windyer", "more windier"], 0),
+        choice("heavy → the ______ of all", ["heavyest", "most heaviest", "heaviest"], 2),
+        choice("Warm air is ______ than cool air.", ["lightest", "lighter", "more lighter"], 1),
+        choice("The redwoods are the ______ trees on Earth.", ["tallest", "taller", "most tall"], 0),
+        choice("big → ?", ["biger", "more big", "bigger"], 2),
+        choice("Which sentence is right?", ["Today is more windier than yesterday.", "Today is windier than yesterday.", "Today is windiest than yesterday."], 1),
+        choice("beautiful → ?", ["beautifuler", "more beautiful", "beautifullest"], 1),
+        choice("At night the land gets ______ than the sea.", ["cooler", "coolest", "more cool"], 0),
+        ordr("Put the words in order to make a sentence.", ["Cool", "air", "is", "heavier", "than", "warm", "air."]),
+        ordr("Put the words in order to make a sentence.", ["Death", "Valley", "is", "the", "hottest", "place", "in", "North", "America."]),
+        note("Write six sentences that compare things from this week’s lessons: air, states, mountains, trees. Use -er with “than” in three of them (colder than…) and -est in the other three (the tallest…).", "Writing")
+      ] },
+      { id: "geo", title: "Geography", sub: "State 9: Oregon", cards: [
+        info('<div class="prose"><h3>Oregon</h3>' + P("North of California and Nevada is <b>Oregon</b>. To the west is the Pacific Ocean. About 4 million people live there.") + P("The capital is <b>Salem</b>. The biggest city is <b>Portland</b>.") + P("Oregon is the <b>Beaver State</b>. Its flag is the only state flag with a different picture on each side, and the back shows a beaver. It became the 33rd state in 1859.") + '</div>'),
+        info('<div class="prose"><h3>The Oregon Trail</h3>' + P("In the 1840s, thousands of families set out for Oregon with covered wagons pulled by oxen. Most of them walked beside the wagon the whole way. Their path was called the <b>Oregon Trail</b>.") + P("It was about 2,000 miles long, which is more than 3,000 kilometres, and it took four to six months. They had heard that the land in Oregon was green and good for farming.") + '</div>'),
+        info('<div class="prose"><h3>Wet side, dry side</h3>' + P("A line of volcanoes called the <b>Cascades</b> runs down Oregon from north to south. The highest is <b>Mount Hood</b>.") + P("Wet wind blows in from the Pacific. When it reaches the mountains it has to rise. Rising air gets colder, and its water falls as rain and snow. So western Oregon is rainy and full of giant forests.") + P("By the time the air has crossed the mountains it is dry. Eastern Oregon is a high, dry desert.") + '</div>'),
+        info('<div class="prose"><h3>The deepest lake</h3>' + P("Long ago one of the volcanoes collapsed and left a huge hole. Rain and snow filled it. Today it is <b>Crater Lake</b>, the deepest lake in the United States: almost 600 metres deep.") + P("Oregon’s neighbours are Washington to the north, across the Columbia River, Idaho to the east, and Nevada and California to the south.") + '</div>'),
+        choice("What is the capital of Oregon?", ["Portland", "Salem", "Sacramento"], 1),
+        choice("Which animal is on the back of Oregon’s flag?", ["a beaver", "a grizzly bear", "an eagle"], 0),
+        choice("What was the Oregon Trail?", ["A railway", "A river", "The path families took west with their wagons"], 2),
+        choice("Why is western Oregon so rainy?", ["Wet ocean air rises over the mountains, cools, and drops its rain", "It is close to the North Pole", "It has many lakes"], 0),
+        choice("What is eastern Oregon like?", ["Rainy forest", "High, dry desert", "Covered in ice"], 1),
+        choice("What is special about Crater Lake?", ["It is the saltiest lake", "It is the biggest lake", "It is the deepest lake in the United States"], 2),
+        tf("Oregon is north of California.", true), tf("Oregon became a state before California.", false), tf("Mount Hood is a volcano.", true), tf("Idaho is to the west of Oregon.", false),
+        ordr("Put these states in order from SOUTH to NORTH along the Pacific.", ["California", "Oregon", "Washington"]),
+        ordr("Earliest state first.", ["California (1850)", "Oregon (1859)", "Nevada (1864)", "New Mexico (1912)"]),
+        note("Imagine walking the Oregon Trail for five months. Write three things you would pack in the wagon, and say why you chose each one.")
+      ] },
+      { id: "esp", title: "Español", sub: "Los rebeldes del «yo»", cards: [
+        info('<div class="prose"><h3>Los rebeldes del «yo»</h3>' + P("Ayer: pon → <b>no pongas</b>, haz → <b>no hagas</b>. ¿Ves el truco? Empieza con <b>yo</b>: yo pon<b>go</b> → no pon<b>gas</b>. Yo ha<b>go</b> → no ha<b>gas</b>.") + '<div class="box">sal → yo salgo → <b>no salgas</b><br>ven → yo vengo → <b>no vengas</b><br>di → yo digo → <b>no digas</b><br>ten → yo tengo → <b>no tengas</b><br>Muy rebelde: ve (ir) → <b>no vayas</b></div>' + P("Lee: «Hace mucho viento. No salgas sin chaqueta. No tengas miedo: el viento es solo aire que se mueve. El aire caliente sube y el aire frío entra.»") + '</div>'),
+        choice("salir → No ______ sin chaqueta.", ["sales", "salgas", "sal"], 1),
+        choice("tener → No ______ miedo del viento.", ["tengas", "tienes", "ten"], 0),
+        choice("decir → No ______ que el aire no es nada.", ["dices", "di", "digas"], 2),
+        choice("venir → No ______ sin tu cuaderno.", ["vengas", "vienes", "ven"], 0),
+        choice("ir → No ______ al río sola.", ["vas", "vayas", "ve"], 1),
+        choice("poner → No ______ el papel cerca de la puerta.", ["pones", "pon", "pongas"], 2),
+        choice("¿Cuál dice que SÍ?", ["No salgas.", "Sal ahora.", "No vengas."], 1),
+        choice("¿Qué significa «No tengas miedo»?", ["Do not be afraid.", "Do not be cold.", "Do not go out."], 0),
+        choice("El árbol se mueve mucho. ¿Qué tiempo hace?", ["Hace calor.", "Hace viento.", "Hace sol."], 1),
+        ordr("Ordena las palabras.", ["No", "salgas", "sin", "chaqueta."]),
+        ordr("Ordena las palabras.", ["El", "aire", "caliente", "sube."]),
+        ordr("Ordena las palabras.", ["No", "tengas", "miedo", "del", "viento."]),
+        note("Escribe cinco consejos para un día de mucho viento. Usa «No salgas…», «No tengas…», «No vayas…» y dos más.", "En tu cuaderno")
+      ] },
+      { id: "end", title: "To finish", sub: "One quiet job", cards: [
+        note("Read your storybook for 15 to 20 minutes. Tick this when you have read, or leave it for later.", "Quiet job")
       ] }
     ]);
   }
