@@ -5,6 +5,7 @@
  * One JSON document per school day, kept in data/days/. Every request is a POST with a JSON body that carries a code.
  *   family code  -> check, list, save
  *   papá's code  -> the same, plus delete
+ *   reader code  -> check and list only (optional; for reading her results without being able to change anything)
  *
  * The two codes and the saved work live in a folder called "homeschool-private", placed anywhere ABOVE this file's folder
  * (best: next to public_html, so it is outside the website). It holds config.php and, once she has worked, days/.
@@ -74,6 +75,7 @@ $code = isset($in->code) && is_string($in->code) ? $in->code : '';
 $role = '';
 if ($code !== '' && hash_equals((string) $cfg['papa'], $code)) $role = 'papa';
 elseif ($code !== '' && hash_equals((string) $cfg['family'], $code)) $role = 'kid';
+elseif ($code !== '' && !empty($cfg['reader']) && is_string($cfg['reader']) && strlen($cfg['reader']) >= 16 && hash_equals($cfg['reader'], $code)) $role = 'reader';
 if ($role === '') {
     usleep(900000);   // slows down guessing
     out(401, ['ok' => false, 'error' => 'bad_code']);
@@ -97,6 +99,8 @@ if ($action === 'list') {
     }
     out(200, ['ok' => true, 'role' => $role, 'docs' => $docs]);
 }
+
+if ($role === 'reader') out(403, ['ok' => false, 'error' => 'read_only']);
 
 if ($action === 'save') {
     $id = $in->id ?? null;

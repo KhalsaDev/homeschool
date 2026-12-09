@@ -1,5 +1,5 @@
 // End to end against the real PHP endpoint. Start it first:
-//   printf "<?php\nreturn ['family' => 'fam-test', 'papa' => 'papa-test'];\n" > public/config.php
+//   printf "<?php\nreturn ['family' => 'fam-test', 'papa' => 'papa-test', 'reader' => 'reader-test-0123456789'];\n" > public/config.php
 //   php -S 127.0.0.1:8123 -t public        (then)  node tests/site.js
 // To test the private-folder layout instead, serve a copy of public/ from a folder that has homeschool-private/config.php above it,
 // and pass DATA_DIR (that folder's days/) and VERSION_FILE (the served version.json).
@@ -37,6 +37,15 @@ const ok = (name, cond, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + nam
   ok('an empty day keeps its shape ({} stays an object)', empty.status === 200 && back && !Array.isArray(back.data.cards) && typeof back.data.cards === 'object', JSON.stringify(back && back.data));
   const stale = await post(kid, { action: 'save', code: 'fam-test', id: 'w2026-12-07_fri', data: { cards: { a0: { s: 1 } }, updated: 1 } });
   ok('an older copy does not overwrite a newer one', stale.json.kept === 'server');
+  // the read-only code: may look, may not touch, does not open the lessons
+  const RD = 'reader-test-0123456789';
+  const rc = await post(kid, { action: 'check', code: RD }); ok('reader code is recognised', rc.status === 200 && rc.json.role === 'reader', JSON.stringify(rc.json));
+  const rl = await post(kid, { action: 'list', code: RD }); ok('reader code can list her days', rl.status === 200 && rl.json.docs.some(d => d.id === 'w2026-12-07_tue'));
+  const rs = await post(kid, { action: 'save', code: RD, id: 'w2026-12-07_thu', data: { cards: { a0: { s: 1 } }, updated: 9 } }); ok('reader code cannot save', rs.status === 403 && rs.json.error === 'read_only', JSON.stringify(rs.json));
+  ok('reader code cannot delete', (await post(kid, { action: 'delete', code: RD, id: 'w2026-12-07_tue' })).status === 403);
+  ok('nothing was written by the reader', !fs.existsSync(path.join(DATA, 'w2026-12-07_thu.json.php')) && fs.existsSync(file));
+  const stranger = await device(); await stranger.fill('#gateIn', RD); await stranger.click('#gateGo'); await stranger.waitForTimeout(900);
+  ok('reader code does not open the lessons', await stranger.isVisible('#vGate') && !(await stranger.evaluate(() => localStorage.getItem('hs-code'))), await stranger.textContent('#gateMsg')); await stranger.context().close();
 
   // ---- papá's phone
   const papa = await device();

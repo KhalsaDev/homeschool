@@ -1126,6 +1126,7 @@ svg.nl.tap { cursor: pointer; }
     var v = $("gateIn").value.trim(); if (!v) { $("gateMsg").textContent = "Type the code first."; return; }
     $("gateMsg").textContent = "Checking…";
     api("check", null, v).then(function (j) {
+      if (j.role !== "papa" && j.role !== "kid") { $("gateMsg").textContent = "That code is not right. Try again."; return; }
       if (gateMode === "papa" && j.role !== "papa") { $("gateMsg").textContent = "That is not papá's code."; return; }
       lsSet(j.role === "papa" ? "hs-papa" : "hs-code", v);
       if (!db) { db = siteStore(); syncNote(true); firstSync(); }

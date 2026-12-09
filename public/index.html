@@ -275,7 +275,7 @@ svg.nl.tap { cursor: pointer; }
 (function () {
   "use strict";
   var WEEK = "w2026-12-07";
-  var BUILD = "20261209-165311";   /* stamped by tools/build.py */
+  var BUILD = "20261209-170024";   /* stamped by tools/build.py */
   var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
   var WARM_MS = 5 * 60 * 1000;
   var PATTERN = ["mul","pic","add","div","mul","peq","same","mul","add","eq","div","pic","mul","simp","of","add","peq","same","mul","div","mixed","pic","eq","add","simp","mul","peq","same","div","of"];
@@ -1144,6 +1144,7 @@ svg.nl.tap { cursor: pointer; }
     var v = $("gateIn").value.trim(); if (!v) { $("gateMsg").textContent = "Type the code first."; return; }
     $("gateMsg").textContent = "Checking…";
     api("check", null, v).then(function (j) {
+      if (j.role !== "papa" && j.role !== "kid") { $("gateMsg").textContent = "That code is not right. Try again."; return; }
       if (gateMode === "papa" && j.role !== "papa") { $("gateMsg").textContent = "That is not papá's code."; return; }
       lsSet(j.role === "papa" ? "hs-papa" : "hs-code", v);
       if (!db) { db = siteStore(); syncNote(true); firstSync(); }
