@@ -275,7 +275,7 @@ svg.nl.tap { cursor: pointer; }
 (function () {
   "use strict";
   var WEEK = "w2026-12-07";
-  var BUILD = "20261210-143350";   /* stamped by tools/build.py */
+  var BUILD = "20261210-143602";   /* stamped by tools/build.py */
   var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
   var WARM_MS = 5 * 60 * 1000;
   var PATTERN = ["mul","pic","add","div","mul","peq","same","mul","add","eq","div","pic","mul","simp","of","add","peq","same","mul","div","mixed","pic","eq","add","simp","mul","peq","same","div","of"];
@@ -1144,6 +1144,92 @@ svg.nl.tap { cursor: pointer; }
       { id: "nums", title: "Number workout", sub: "Big numbers, no fractions", cards: [
         nw(57, "×", 6), nw(84, "×", 7), nw(39, "×", 8), nw(65, "×", 9), nw(386, "+", 457), nw(748, "+", 165), nw(923, "−", 578), nw(604, "−", 357),
         nw(96, "÷", 8), nw(133, "÷", 7), nw(144, "÷", 6), nw(225, "÷", 9), hole(true, 9, "×", 63), hole(false, 7, "×", 56), hole(true, 6, "÷", 8), hole(false, 47, "+", 100)
+      ] },
+      { id: "vocab", title: "Vocabulary", sub: "Six words about water in the air", cards: [
+        info('<div class="prose"><h3>Six words about water in the air</h3><dl><dt>evaporate</dt><dd>to change from a liquid into a gas</dd><dt>vapor</dt><dd>a gas that used to be a liquid, like water in the air</dd><dt>condense</dt><dd>to change from a gas back into a liquid</dd><dt>droplet</dt><dd>a very small drop</dd><dt>dew</dt><dd>tiny drops of water that form on cold things at night</dd><dt>surface</dt><dd>the outside or the top of something</dd></dl>' + P("Look at each spelling carefully. Next you will build them from letters.") + '</div>'),
+        spell("dew", "Spell the word: tiny drops of water that form on cold things at night"), spell("vapor", "Spell the word: a gas that used to be a liquid"), spell("droplet", "Spell the word: a very small drop"),
+        spell("surface", "Spell the word: the outside or the top of something"), spell("condense", "Spell the word: to change from a gas back into a liquid"), spell("evaporate", "Spell the word: to change from a liquid into a gas"),
+        choice("The puddle was gone by noon. The water had…", ["condensed", "evaporated", "frozen"], 1),
+        choice("Water in the air, as a gas you cannot see, is called water…", ["dew", "droplet", "vapor"], 2),
+        choice("The mirror fogs up after a hot shower. On the cold glass, the vapor…", ["condenses", "evaporates", "escapes"], 0),
+        choice("A very small drop is a…", ["surface", "droplet", "vapor"], 1),
+        choice("The grass was wet this morning, but it did not rain. That water is…", ["dew", "a gust", "a breeze"], 0),
+        choice("The top of a table is its…", ["droplet", "surface", "vapor"], 1),
+        ordr("Put the words in order to make a sentence.", ["Wet", "clothes", "dry", "when", "the", "water", "evaporates."]),
+        ordr("Put the words in order to make a sentence.", ["Dew", "forms", "on", "the", "cold", "grass", "at", "night."]),
+        note("Write each of the six words once from memory. Then write two sentences of your own: use “evaporate” in one and “condense” in the other.")
+      ] },
+      { id: "sci", title: "Reading and Science", sub: "Zuni and the vanishing puddle", cards: [
+        info('<div class="prose"><h3>Zuni and the vanishing puddle</h3>' + P("After breakfast Zuni spilled some water on the porch step. A small puddle shone in the sun.") + P("When she came back an hour later, the step was dry.") + P("“Somebody took my puddle,” said Zuni, all three eyes wide.") + P("“Nobody took it,” said Ravi. “It is still here. It is just in the air now.”") + '</div>'),
+        info('<div class="prose">' + P("“Water is made of tiny, tiny pieces, far too small to see,” said Ravi. “In a puddle they slide around each other. But the ones at the top keep breaking free and flying off into the air, one by one.”") + P("“When water goes into the air like that, we say it <b>evaporates</b>. It is not a liquid any more. It is a gas called <b>water vapor</b>, and it is invisible.”") + P("“Like the air itself,” said Zuni. “Invisible, but not nothing.”") + P("“Exactly. And it happens faster when it is warm, and faster when the wind blows.”") + '</div>'),
+        info('<div class="prose">' + P("“Can you get the water back out of the air?” asked Zuni.") + P("Ravi grinned. She went to the cold window and breathed on the glass. A grey, foggy patch appeared.") + P("“My breath is warm and full of water vapor. The glass is cold. When the vapor touches the cold <b>surface</b>, it cools down and turns back into liquid: thousands of tiny <b>droplets</b>. That is called <b>condensing</b>.”") + P("Zuni touched the patch. Her finger came away wet. Then, as they watched, the patch slowly faded.") + P("“It evaporated again!” she said.") + '</div>'),
+        info('<div class="prose">' + P("“Once you know about condensing, you see it everywhere,” said Ravi.") + P("“On a cold morning you can see your breath. That little white puff is the vapor from your warm breath turning into droplets in the cold air.”") + P("“At night the grass gets cold, and vapor from the air condenses on it. In the morning the grass is wet with <b>dew</b>, even though it never rained.”") + P("“And a cloud is the same thing, high up. Warm air rises, like you learned yesterday. High in the sky it is cold, so the vapor condenses into billions of tiny droplets. A cloud is not smoke, and it is not a gas. It is tiny droplets of water, floating.”") + '</div>'),
+        info('<div class="prose">' + P("“And rain?” asked Zuni.") + P("“Inside the cloud the tiny droplets bump into each other and join up. When the drops get too heavy to stay up, they fall. That is rain. If it is cold enough, it falls as snow.”") + P("“The rain runs into rivers and puddles. Then it evaporates and goes up again. The same water goes round and round, for ever. It is called the <b>water cycle</b>.”") + P("Zuni looked at the dry step. “So my puddle is not gone. It went up to help make a cloud.”") + P("“And one day,” said Ravi, “it will rain down on somebody’s garden.”") + '</div>'),
+        choice("Where did Zuni’s puddle go?", ["It soaked through the step", "It went into the air as water vapor", "Somebody took it"], 1),
+        choice("What do we call it when liquid water turns into a gas?", ["condensing", "freezing", "evaporating"], 2),
+        choice("Can you see water vapor?", ["No, it is invisible", "Yes, it is white", "Yes, it is blue"], 0),
+        choice("When does a puddle dry up fastest?", ["On a cold, still day", "On a warm, windy day", "At night"], 1),
+        choice("Ravi breathed on the cold window. What was the foggy patch made of?", ["Smoke", "Dust", "Tiny droplets of water"], 2),
+        choice("Why did the vapor turn back into water on the glass?", ["The glass was cold", "The glass was dirty", "The glass was warm"], 0),
+        choice("What is a cloud made of?", ["Smoke", "Tiny droplets of water", "A gas you cannot see"], 1),
+        choice("Why does rain fall?", ["The cloud melts", "The wind squeezes the cloud", "Droplets join up until they are too heavy to stay up"], 2),
+        tf("Dew is rain that fell during the night.", false), tf("Water evaporates faster when it is warm.", true), tf("When water evaporates, it is gone for ever.", false), tf("The white puff of your breath on a cold day is made of tiny droplets.", true),
+        ordr("Put the water cycle in order. Start with the puddle.", ["Water evaporates from a puddle.", "The vapor rises and cools.", "It condenses into a cloud.", "Rain falls."]),
+        note("In your own words: where does a puddle go when it dries up, and how can that water come back? Use the words evaporate and condense."),
+        note("Draw the water cycle: a puddle or the sea, the sun, arrows going up, a cloud, and rain coming down. Label each part.", "Draw it"),
+        note("Two things to try. 1) Breathe on a cold window or mirror. What appears? Count how long it takes to fade. 2) Make two wet handprints on a paper bag or on the pavement. Fan one of them. Which dries first? Tick this when you have tried them, or leave it for later.", "Experiment at home")
+      ] },
+      { id: "copy", title: "Copy of the day", sub: "Best handwriting", cards: [
+        note("Copy these two sentences twice each in your best handwriting: “Water evaporates and rises into the sky.” “High up it cools, condenses, and falls as rain.”")
+      ] },
+      { id: "gram", title: "Grammar and Writing", sub: "Good, better, best: the rule-breakers", cards: [
+        info('<div class="prose"><h3>The rule-breakers</h3>' + P("Yesterday: cold → colder → coldest. A few words do not follow that rule at all. You just have to know them.") + '<div class="box">good → <b>better</b> → <b>best</b><br>bad → <b>worse</b> → <b>worst</b><br>much, many → <b>more</b> → <b>most</b><br>little → <b>less</b> → <b>least</b></div>' + P("Never “gooder”, “badder” or “more better”.") + P("And remember: long words take <b>more</b> and <b>most</b>. More interesting, most beautiful.") + '</div>'),
+        choice("good → ?", ["gooder", "better", "more good"], 1),
+        choice("bad → the ______ of all", ["worst", "baddest", "worse"], 0),
+        choice("This puddle has ______ water than that one.", ["littler", "least", "less"], 2),
+        choice("Which sentence is right?", ["My drawing is more better than yesterday’s.", "My drawing is better than yesterday’s.", "My drawing is gooder than yesterday’s."], 1),
+        choice("Oregon gets ______ rain than Nevada.", ["more", "most", "many"], 0),
+        choice("That was the ______ storm of the whole year.", ["worse", "worst", "baddest"], 1),
+        choice("interesting → ?", ["interestinger", "most interestinger", "more interesting"], 2),
+        choice("Of all my ideas, this one is the ______.", ["best", "better", "goodest"], 0),
+        choice("The desert gets the ______ rain of all.", ["less", "least", "littlest"], 1),
+        ordr("Put the words in order to make a sentence.", ["A", "warm", "day", "is", "better", "for", "drying", "clothes."]),
+        ordr("Put the words in order to make a sentence.", ["The", "desert", "gets", "the", "least", "rain", "of", "all."]),
+        note("Write six sentences. Use one of these words in each: better, best, worse, worst, more, less. Write about the weather, your week, or your family.", "Writing")
+      ] },
+      { id: "geo", title: "Geography", sub: "State 10: Washington", cards: [
+        info('<div class="prose"><h3>Washington</h3>' + P("Keep going north from Oregon and you reach <b>Washington</b>, in the top corner of the country. North of it is another country: Canada.") + P("The capital is <b>Olympia</b>. The biggest city is <b>Seattle</b>. Almost 8 million people live in Washington.") + P("It is the only state named after a president: George Washington. It became the 42nd state in 1889.") + P("Do not mix it up with Washington, D.C. That is the capital city of the whole country, far away on the other side.") + '</div>'),
+        info('<div class="prose"><h3>The Evergreen State</h3>' + P("Washington is called the <b>Evergreen State</b> because of its forests of trees that stay green all year.") + P("The Cascade volcanoes carry on up from Oregon, so Washington has a wet side and a dry side too. On the wet side, near the ocean, there is a real <b>rainforest</b>. More than 3 metres of rain falls there every year.") + P("On the dry side, farmers grow apples. Washington grows more apples than any other state.") + '</div>'),
+        info('<div class="prose"><h3>Two famous volcanoes</h3>' + P("<b>Mount Rainier</b> is the highest mountain in Washington. It is a volcano, covered in ice and snow all year.") + P("In 1980 another volcano, <b>Mount St. Helens</b>, erupted. The whole top of the mountain blew off. Today it is about 400 metres shorter than it was before.") + P("Washington’s neighbours are Canada to the north, Idaho to the east, Oregon to the south across the Columbia River, and the Pacific Ocean to the west.") + '</div>'),
+        choice("What is the capital of Washington?", ["Seattle", "Olympia", "Salem"], 1),
+        choice("Who is Washington named after?", ["A river", "A king", "A president"], 2),
+        choice("Which country is north of Washington?", ["Canada", "Mexico", "Oregon"], 0),
+        choice("Why is it called the Evergreen State?", ["It is always summer there", "Its forests stay green all year", "It never rains there"], 1),
+        choice("What happened to Mount St. Helens in 1980?", ["It erupted and its top blew off", "It was covered by the sea", "It was climbed for the first time"], 0),
+        choice("Washington grows more of this fruit than any other state:", ["oranges", "apples", "bananas"], 1),
+        tf("Washington, D.C. is in the state of Washington.", false), tf("Mount Rainier is a volcano.", true), tf("Washington became a state before Oregon.", false), tf("Washington has a wet side and a dry side, like Oregon.", true),
+        ordr("Put these in order from SOUTH to NORTH.", ["California", "Oregon", "Washington", "Canada"]),
+        ordr("Earliest state first.", ["California (1850)", "Oregon (1859)", "Nevada (1864)", "Washington (1889)"]),
+        note("Draw the west coast: California, Oregon and Washington stacked up, with the Pacific Ocean on the left and Canada on top. Mark the three capitals: Sacramento, Salem and Olympia.", "Draw it")
+      ] },
+      { id: "esp", title: "Español", sub: "¿Qué tiempo hace?", cards: [
+        info('<div class="prose"><h3>¿Qué tiempo hace?</h3>' + P("Para hablar del tiempo usamos <b>hace</b>: Hace frío. Hace calor.") + '<div class="box">Hace frío · it is cold<br>Hace calor · it is hot<br>Hace viento · it is windy<br>Hace sol · it is sunny<br><b>Llueve</b> · it is raining<br><b>Nieva</b> · it is snowing<br><b>Está nublado</b> · it is cloudy</div>' + P("Lee: «Hoy hace frío y está nublado. Si llueve, no salgas sin paraguas. Si hace sol, ven al jardín. Cuando hace sol, el agua se evapora.»") + '</div>'),
+        choice("Todo está blanco y hace mucho frío. ¿Qué tiempo hace?", ["Nieva.", "Hace calor.", "Hace sol."], 0),
+        choice("Necesitas un paraguas. ¿Qué tiempo hace?", ["Hace sol.", "Llueve.", "Hace calor."], 1),
+        choice("No ves el sol. El cielo está gris.", ["Hace sol.", "Hace viento.", "Está nublado."], 2),
+        choice("En el desierto, en verano…", ["hace calor", "nieva", "hace frío"], 0),
+        choice("¿Qué significa «Hace frío»?", ["It is windy.", "It is cold.", "It is raining."], 1),
+        choice("Llueve mucho. No ______ sin paraguas.", ["sales", "sal", "salgas"], 2),
+        choice("Hace sol. ______ al jardín.", ["Ven", "No vengas", "Vengas"], 0),
+        choice("Nieva y hace frío. No ______ miedo: es solo nieve.", ["tienes", "tengas", "ten"], 1),
+        choice("«El agua se evapora» significa…", ["The water evaporates.", "The water falls.", "The water is cold."], 0),
+        ordr("Ordena las palabras.", ["Hoy", "hace", "mucho", "frío."]),
+        ordr("Ordena las palabras.", ["No", "salgas", "sin", "paraguas."]),
+        ordr("Ordena las palabras.", ["Está", "nublado", "y", "llueve."]),
+        note("Mira por la ventana. Escribe tres frases sobre el tiempo de hoy. Después escribe dos consejos para hoy que empiecen con «No…».", "En tu cuaderno")
+      ] },
+      { id: "end", title: "To finish", sub: "One quiet job", cards: [
+        note("Read your storybook for 15 to 20 minutes. Tick this when you have read, or leave it for later.", "Quiet job")
       ] }
     ]);
   }
