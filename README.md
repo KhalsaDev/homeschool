@@ -80,6 +80,7 @@ npm i playwright && npx playwright install chromium
 node tests/regression.js     # every older part of Monday and Tuesday, and the timed warm-up
 node tests/ladder.js         # the fractions check and all six steps, four different paths through them
 node tests/wednesday.js      # the ladder carrying on from Tuesday's record: quick checks, hidden parts, five Tuesday outcomes
+node tests/thursday.js       # the third day: the third set of numbers, second quick checks, six earlier-day outcomes
 node tests/artifact.js       # the same page running as a Claude artifact, against a faked database
 # end to end, against the real endpoint:
 printf "<?php\nreturn ['family' => 'fam-test', 'papa' => 'papa-test', 'reader' => 'reader-test-0123456789'];\n" > public/config.php

@@ -22,7 +22,7 @@ The reader code is read-only and comes from Ramkrishan. If you do not have it, a
 
 - A record is keyed by **section id + card index** inside one day's document. Once a day has records, never reorder, insert or remove cards in its sections and never change a section id. New material goes in new sections or at the end.
 - `WEEK` in `src/app.html` names the week (`w<Monday's date>`). A new week needs a new value; the old week's records stay on the server under the old name.
-- Fractions: each step has a first set of numbers and a second set (`fractionSecs(v)`). A later day must use a set she has not seen. The ladder reads earlier days of the same week (`ladder(d)`); see the comment above it.
+- Fractions: each step has three sets of numbers (`fractionSecs(0|1|2)`: Tuesday, Wednesday, Thursday) and the quick checks have two (Wednesday, Thursday). A later day must use a set she has not seen, so a fourth day needs a fourth set. The ladder reads earlier days of the same week (`ladder(d)`); see the comment above it.
 
 ## Rules the lessons follow (from Ramkrishan)
 
@@ -37,4 +37,4 @@ The reader code is read-only and comes from Ramkrishan. If you do not have it, a
 
 ## Tests
 
-`tests/regression.js`, `tests/ladder.js`, `tests/wednesday.js`, `tests/artifact.js`, and `tests/site.js` (needs `php -S`, see README). Run them before pushing engine changes. Write test output to a file; piping to `head` kills the run.
+`tests/regression.js`, `tests/ladder.js`, `tests/wednesday.js`, `tests/thursday.js`, `tests/artifact.js`, and `tests/site.js` (needs `php -S`, see README). Run them before pushing engine changes. Write test output to a file; piping to `head` kills the run.

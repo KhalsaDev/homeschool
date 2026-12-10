@@ -275,7 +275,7 @@ svg.nl.tap { cursor: pointer; }
 (function () {
   "use strict";
   var WEEK = "w2026-12-07";
-  var BUILD = "20261209-170024";   /* stamped by tools/build.py */
+  var BUILD = "20261210-143350";   /* stamped by tools/build.py */
   var DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"]];
   var WARM_MS = 5 * 60 * 1000;
   var PATTERN = ["mul","pic","add","div","mul","peq","same","mul","add","eq","div","pic","mul","simp","of","add","peq","same","mul","div","mixed","pic","eq","add","simp","mul","peq","same","div","of"];
@@ -575,7 +575,19 @@ svg.nl.tap { cursor: pointer; }
         choice("Which is more pizza?", ["1/3", "1/4"], 0, '<div class="pics">' + pie(1, 3) + eqs("or") + pie(1, 4) + '</div>'),
         lineQ(1, 2, { ask: "No marks this time. Tap where 1/2 is." }),
         lineQ(1, 4, { ask: "Tap where you think 1/4 is. It is half of a half.", tol: 0.08, labs: [[0.5, 1, 2]] })
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        peek(cmp(2, 9, 7, 9), two(2, 9, 7, 9)),
+        peek(cmp(4, 5, 4, 9), two(4, 5, 4, 9)),
+        peek(choice("4/10 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 0), nline({ ticks: 10, fill: 4 / 10, labs: [[0.5, 1, 2]] })),
+        lineQ(1, 5, { ask: "Tap where 1/5 is.", tol: 0.08 }),
+        G(cmp(1, 6, 1, 10)), G(cmp(2, 8, 5, 8)), G(lineQ(5, 6, { ticks: 6, snap: 6 })), G(lineQ(2, 3, { tol: 0.08 })),
+        G(num("What fraction of the pizza is shaded?", pie(5, 6), frSlot(slot(0), slot(1)), 2, function (x) { return x[1] > 0 && x[0] * 6 === 5 * x[1]; }, fr(5, 6))),
+        G(choice("4/7 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 2)),
+        G(choice("Which is closest to 1?", ["5/6", "1/3", "3/5"], 0)),
+        G(cmp(5, 6, 5, 12)),
+        G(choice("8/8 is the same as…", ["1 whole", "8 wholes", "1/8"], 0)),
+        G(ordr("Put them in order. Smallest first.", ["1/6", "1/3", "1/2", "5/6"]))
+        ] : v ? [
         peek(cmp(3, 7, 5, 7), two(3, 7, 5, 7)),
         peek(cmp(2, 3, 2, 9), two(2, 3, 2, 9)),
         peek(choice("3/8 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 0), nline({ ticks: 8, fill: 3 / 8, labs: [[0.5, 1, 2]] })),
@@ -617,7 +629,17 @@ svg.nl.tap { cursor: pointer; }
         num("The dot is at 1/2. The line is cut into eighths. How many eighths is that?", nline({ ticks: 8, fill: 0.5, marks: [[0.5]] }), fr(1, 2) + sp("=") + frSlot(slot(0), sp(8)), 1, function (v) { return v[0] === 4; }, fr(1, 2) + " = " + fr(4, 8)),
         num("The dot is at 2/3. Count the sixths.", nline({ ticks: 6, fill: 2 / 3, marks: [[2 / 3]] }), fr(2, 3) + sp("=") + frSlot(slot(0), sp(6)), 1, function (v) { return v[0] === 4; }, fr(2, 3) + " = " + fr(4, 6)),
         cutName("pie", 1, 4, { total: 12, ask: "Here is 1/4 of a pizza. Cut it so there are 12 slices in all. Then press Next." })
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        peek(eqv(1, 2, 6), U(fr(1, 2), bar(1, 2)) + U(fr("?", 6), bar(3, 6, { orig: 2 }))),
+        peek(eqv(3, 4, 12), U(fr(3, 4), bar(3, 4)) + U(fr("?", 12), bar(9, 12, { orig: 4 }))),
+        peek(eqv(1, 5, 10), U(fr(1, 5), bar(1, 5)) + U(fr("?", 10), bar(2, 10, { orig: 5 }))),
+        peek(choice("Which is the same amount as 2/3?", ["3/4", "2/6", "6/9"], 2), U(fr(2, 3), bar(2, 3)) + U(fr(3, 4), bar(3, 4)) + U(fr(2, 6), bar(2, 6)) + U(fr(6, 9), bar(6, 9))),
+        G(eqv(1, 3, 6)), G(eqv(1, 5, 15)), G(eqv(3, 4, 16)), G(eqv(2, 3, 15)), G(eqvD(2, 5, 6)),
+        G(choice("Which is the same amount as 1/4?", ["2/6", "3/12", "1/8"], 1)),
+        G(choice("Leo says 2/3 = 3/4, because he added 1 to the top and 1 to the bottom. Is he right?", ["No. 3/4 is more than 2/3. Adding does not keep the amount the same.", "Yes. He did the same thing to the top and the bottom.", "No. It should be 3/5."], 0)),
+        G(num("Go the other way: bigger pieces.", "", fr(8, 12) + sp("=") + frSlot(slot(0), sp(3)), 1, function (x) { return x[0] === 2; }, fr(8, 12) + " = " + fr(2, 3))),
+        G(eqv(3, 8, 16)), G(cmp(1, 7, 1, 8))
+        ] : v ? [
         peek(eqv(1, 2, 8), U(fr(1, 2), bar(1, 2)) + U(fr("?", 8), bar(4, 8, { orig: 2 }))),
         peek(eqv(1, 3, 9), U(fr(1, 3), bar(1, 3)) + U(fr("?", 9), bar(3, 9, { orig: 3 }))),
         peek(eqv(4, 5, 10), U(fr(4, 5), bar(4, 5)) + U(fr("?", 10), bar(8, 10, { orig: 5 }))),
@@ -654,7 +676,18 @@ svg.nl.tap { cursor: pointer; }
         choice("Ana says 2/8 + 3/8 = 5/16. What went wrong?", ["She added the bottom numbers. The pieces are still eighths.", "Nothing. She is right.", "She should have got 6/8."], 0, figs(U("", bar(2, 8, { n2: 3 })))),
         num("Say it in words.", "", '<span class="w">3 tenths + 4 tenths =</span>' + slot(0) + '<span class="w">tenths</span>', 1, function (v) { return v[0] === 7; }, '<span class="w">3 tenths + 4 tenths = 7 tenths</span>'),
         shadeSum("bar", 3, 4, 10, false)
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        peek(same(3, 2, 6), U("", bar(3, 6, { n2: 2 }))),
+        peek(same(9, 4, 10, true), U(fr(9, 10), bar(9, 10)) + U('<span class="op">−</span>' + fr(4, 10), bar(4, 10))),
+        peek(same(2, 5, 8), U("", bar(2, 8, { n2: 5 }))),
+        peek(same(5, 2, 12), U("", bar(5, 12, { n2: 2 }))),
+        G(same(3, 1, 5)), G(same(8, 5, 9, true)), G(same(4, 3, 10)), G(same(10, 7, 12, true)), G(same(2, 4, 7)),
+        G(choice("4/9 + 3/9 = ?", ["7/18", "7/9", "12/81"], 1)),
+        G(choice("Ana says 5/12 + 2/12 = 7/24. Is she right?", ["No. The pieces are still twelfths, so it is 7/12.", "Yes. She is right.", "No. It is 10/12."], 0)),
+        G(num("Find the missing number.", "", frSlot(slot(0), sp(9)) + sp("+") + fr(2, 9) + sp("=") + fr(8, 9), 1, function (x) { return x[0] === 6; }, fr(6, 9) + " + " + fr(2, 9) + " = " + fr(8, 9))),
+        G(eqv(3, 4, 12)),
+        G(choice("Do not work it out exactly. 3/8 + 4/8 is…", ["less than 1", "exactly 1", "more than 1"], 0))
+        ] : v ? [
         peek(same(2, 4, 7), U("", bar(2, 7, { n2: 4 }))),
         peek(same(8, 3, 10, true), U(fr(8, 10), bar(8, 10)) + U('<span class="op">−</span>' + fr(3, 10), bar(3, 10))),
         peek(same(1, 6, 8), U("", bar(1, 8, { n2: 6 }))),
@@ -694,7 +727,12 @@ svg.nl.tap { cursor: pointer; }
         choice("For 1/3 + 1/6, which one needed new cuts?", ["The third. It can be cut into sixths.", "The sixth. It can be cut into thirds.", "Neither of them."], 0),
         cutSum("bar", 3, 4, 1, 8, true),
         cutSum("bar", 1, 2, 3, 10)
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        writeSum(1, 4, 3, 8, false, true), writeSum(2, 5, 3, 10, false, true), writeSum(7, 8, 1, 2, true, true), writeSum(2, 3, 5, 12, true, true),
+        G(estQ(1, 4, 5, 8)), G(sym(1, 4, 5, 8)), G(sym(1, 3, 4, 9)), G(sym(5, 6, 2, 3, true)), G(sym(3, 10, 2, 5)), G(sym(11, 12, 3, 4, true)), G(sym(1, 6, 7, 12)),
+        G(choice("Sam says 1/3 + 1/6 = 2/9. Is he right?", ["No. 2/9 is smaller than 1/3, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 3 + 6 = 9.", "No. It is 2/18."], 0)),
+        G(sym(9, 10, 2, 5, true)), G(eqv(4, 5, 10))
+        ] : v ? [
         writeSum(1, 2, 1, 6, false, true), writeSum(3, 4, 1, 8, false, true), writeSum(5, 6, 1, 3, true, true), writeSum(1, 2, 3, 10, true, true),
         G(estQ(1, 2, 1, 8)), G(sym(1, 2, 1, 8)), G(sym(2, 3, 1, 6)), G(sym(3, 4, 3, 8, true)), G(sym(1, 5, 3, 10)), G(sym(7, 10, 1, 2, true)), G(sym(1, 3, 5, 12)),
         G(choice("Leo says 1/2 + 1/8 = 2/10. Is he right?", ["No. 2/10 is smaller than 1/2, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 2 + 8 = 10.", "No. It is 2/16."], 0)),
@@ -723,7 +761,12 @@ svg.nl.tap { cursor: pointer; }
         cutSum("bar", 2, 3, 1, 4),
         cutSum("bar", 3, 4, 2, 3, true),
         choice("For 1/3 + 1/4 you made twelfths. Why twelfths?", ["Thirds and fourths can BOTH be cut into twelfths.", "Because 12 is a big number.", "Because 3 + 4 = 12."], 0)
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        writeSum(1, 4, 1, 5, false, true), writeSum(2, 3, 1, 5, true, true), writeSum(1, 6, 3, 4, false, true), writeSum(4, 5, 2, 3, true, true),
+        G(estQ(2, 5, 1, 3)), G(sym(2, 5, 1, 3)), G(sym(1, 2, 3, 7)), G(sym(3, 4, 1, 6, true)), G(sym(3, 5, 1, 2, true)), G(sym(1, 3, 3, 8)),
+        G(choice("Sam says 1/2 + 1/5 = 2/7. Is he right?", ["No. 2/7 is smaller than 1/2, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 2 + 5 = 7.", "No. It is 1/10."], 0)),
+        G(sym(2, 9, 1, 2)), G(sym(5, 6, 2, 5, true)), G(sym(3, 8, 1, 6))
+        ] : v ? [
         writeSum(1, 3, 1, 5, false, true), writeSum(4, 5, 1, 2, true, true), writeSum(3, 8, 1, 3, false, true), writeSum(5, 6, 1, 4, true, true),
         G(estQ(1, 2, 2, 5)), G(sym(1, 2, 2, 5)), G(sym(3, 5, 1, 4)), G(sym(2, 3, 2, 5, true)), G(sym(7, 8, 1, 3, true)), G(sym(1, 6, 1, 8)),
         G(choice("Ana says 1/3 + 1/5 = 2/8. Is she right?", ["No. 2/8 is smaller than 1/3, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 3 + 5 = 8.", "No. It is 1/15."], 0)),
@@ -744,7 +787,20 @@ svg.nl.tap { cursor: pointer; }
           P("<b>2. Are the pieces the same size?</b> If not, give one or both a new name so they match."),
           P("<b>3. Count the pieces.</b> Then look back: does the answer fit your guess?") + eqn(fr(3, 4) + "+" + fr(1, 2) + "=" + fr(3, 4) + "+" + fr(2, 4) + "=" + fr(5, 4)) + nline({ max: 2, ticks: 4, fill: 5 / 4, marks: [[5 / 4]] }) + P("5 fourths is more than 1 whole. That is fine: 4 fourths make 1, and there is 1 fourth more.")
         ])
-        ].concat(v ? [
+        ].concat(v === 2 ? [
+        choice("4/7 + 2/7: what do the pieces need?", three, 0),
+        choice("5/6 + 1/12: what do the pieces need?", three, 1),
+        choice("3/4 + 1/5: what do the pieces need?", three, 2),
+        writeSum(3, 4, 1, 5, false, false),
+        writeSum(1, 2, 5, 6, false, false),
+        lineQ(8, 6, { max: 2, ticks: 6, snap: 6, ask: "1/2 + 5/6 = 8/6. Tap 8/6 on the line. It is past 1!" }),
+        choice("Zuni says 5/6 + 2/3 = 7/9. Is 7/9 a sensible answer?", ["No. Each one is more than 1/2, so together they are more than 1.", "Yes. It looks fine."], 0),
+        writeSum(5, 6, 2, 3, false, false),
+        G(estQ(1, 2, 5, 8)), G(sym(1, 2, 5, 8)), G(sym(3, 7, 2, 7)), G(sym(11, 12, 2, 3, true)), G(sym(1, 2, 2, 7)),
+        G(choice("Leo says 7/8 − 1/4 = 6/4. Is that sensible?", ["No. Taking away must leave LESS than 7/8.", "Yes. 7 − 1 = 6 and 8 − 4 = 4."], 0)),
+        G(sym(4, 5, 1, 3, true)), G(sym(1, 10, 3, 4)), G(sym(7, 9, 1, 3, true)),
+        G(choice("Which sum is MORE than 1?", ["2/3 + 3/4", "1/5 + 1/2", "1/4 + 1/6"], 0))
+        ] : v ? [
         choice("5/9 + 2/9: what do the pieces need?", three, 0),
         choice("1/2 + 3/8: what do the pieces need?", three, 1),
         choice("2/3 + 1/5: what do the pieces need?", three, 2),
@@ -776,6 +832,14 @@ svg.nl.tap { cursor: pointer; }
       ]) }
     ];
     if (!v) return list;
+    if (v === 2) return [list[0]].concat([
+      quickSec(1, "ka", [cmp(1, 4, 1, 9), cmp(2, 7, 6, 7), choice("7/10 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 2), choice("Which is closest to 1?", ["1/8", "1/2", "7/8"], 2)]),
+      quickSec(2, "kb", [eqv(1, 2, 14), eqv(2, 3, 6), eqvD(1, 3, 2), choice("Which is the same amount as 1/2?", ["5/10", "2/5", "1/4"], 0)]),
+      quickSec(3, "kc", [same(2, 5, 9), same(7, 3, 8, true), choice("3/10 + 4/10 = ?", ["7/20", "7/10", "12/100"], 1), num("Find the missing number.", "", fr(1, 7) + sp("+") + frSlot(slot(0), sp(7)) + sp("=") + fr(6, 7), 1, function (x) { return x[0] === 5; }, fr(1, 7) + " + " + fr(5, 7) + " = " + fr(6, 7))]),
+      quickSec(4, "kd", [sym(1, 4, 1, 8), sym(9, 10, 1, 5, true), sym(2, 3, 1, 9), choice("Ana says 1/2 + 1/6 = 2/8. Is she right?", ["No. 2/8 is smaller than 1/2, and adding makes it bigger.", "Yes. 1 + 1 = 2 and 2 + 6 = 8.", "No. It is 2/12."], 0)]),
+      quickSec(5, "ke", [sym(2, 5, 1, 4), sym(5, 6, 3, 8, true), sym(1, 3, 1, 7), estQ(1, 5, 1, 6)]),
+      quickSec(6, "kf", [sym(3, 4, 5, 6), sym(7, 8, 1, 2, true), choice("2/5 + 1/3: what do the pieces need?", three, 2), estQ(5, 6, 3, 4)])
+    ], list.slice(1));
     return [list[0]].concat([
       quickSec(1, "ka", [cmp(1, 3, 1, 10), cmp(5, 8, 3, 8), choice("2/5 is…", ["less than 1/2", "exactly 1/2", "more than 1/2"], 0), choice("Which is closest to 0?", ["1/2", "1/10", "9/10"], 1)]),
       quickSec(2, "kb", [eqv(1, 2, 12), eqv(2, 3, 9), eqvD(1, 4, 3), choice("Which is the same amount as 1/3?", ["2/6", "2/4", "1/6"], 0)]),
@@ -1053,11 +1117,42 @@ svg.nl.tap { cursor: pointer; }
       ] }
     ]);
   }
+  /* ---------- Thursday ---------- */
+  function memWednesday() {
+    return { id: "memwed", title: "Remember Wednesday?", sub: "16 quick questions from memory", when: function () { return didLessons(2); }, cards: [
+      info('<div class="prose"><h3>What stuck?</h3>' + P("These are about <b>yesterday's</b> lessons, and two from Tuesday. Answer from memory. No looking back!") + P("It is fine to miss some. Pulling things out of your memory is what makes them stay.") + '</div>'),
+      choice("In Zuni's story, what did Ravi say wind is?", ["Clouds bumping together", "Air that is moving", "The sky cooling down"], 1),
+      choice("When warm air rises, what moves in underneath?", ["Cooler, heavier air", "Nothing", "Hotter air"], 0),
+      choice("On a sunny afternoon, a sea breeze blows…", ["from the land to the sea", "straight down", "from the sea to the land"], 2),
+      choice("Ravi held the tissue at the TOP of the door gap. Which way did it blow?", ["Into the warm kitchen", "Out toward the cold porch", "It did not move"], 1),
+      tf("A north wind blows TOWARD the north.", false),
+      spell("breeze", "Spell the word: a light, gentle wind"),
+      choice("Which word means “still, with no wind”?", ["gust", "calm", "escape"], 1),
+      choice("sunny → ?", ["sunnier", "sunnyer", "more sunnier"], 0),
+      choice("Which sentence is right?", ["Oregon is rainiest than Nevada.", "Oregon is more rainier than Nevada.", "Oregon is rainier than Nevada."], 2),
+      choice("What is the capital of Oregon?", ["Salem", "Portland", "Sacramento"], 0),
+      choice("Why is western Oregon so rainy?", ["It is near the North Pole", "Wet ocean air rises over the mountains and cools", "It has the deepest lake"], 1),
+      choice("What is Crater Lake known for?", ["It is the deepest lake in the United States", "It is salty", "It is in a desert"], 0),
+      choice("salir → No ______ sin chaqueta.", ["sales", "sal", "salgas"], 2),
+      choice("¿Qué significa «No tengas miedo»?", ["Do not go out.", "Do not be afraid.", "Do not be late."], 1),
+      choice("From Tuesday: what happens to air when it gets warm?", ["It shrinks", "It expands", "It disappears"], 1),
+      choice("From Tuesday: California's nickname is the…", ["Beaver State", "Golden State", "Silver State"], 1)
+    ] };
+  }
+  function thursday() {
+    return [memWednesday()].concat(fractionSecs(2), [
+      { id: "nums", title: "Number workout", sub: "Big numbers, no fractions", cards: [
+        nw(57, "×", 6), nw(84, "×", 7), nw(39, "×", 8), nw(65, "×", 9), nw(386, "+", 457), nw(748, "+", 165), nw(923, "−", 578), nw(604, "−", 357),
+        nw(96, "÷", 8), nw(133, "÷", 7), nw(144, "÷", 6), nw(225, "÷", 9), hole(true, 9, "×", 63), hole(false, 7, "×", 56), hole(true, 6, "÷", 8), hole(false, 47, "+", 100)
+      ] }
+    ]);
+  }
   function sectionsFor(dayIndex) {
     var secs = [{ id: "warm", title: "Warm-up", sub: "30 quick ones in 5 minutes", cards: buildWarm(dayIndex), timed: true }];
     if (dayIndex === 0) secs = secs.concat(monday(), mondayExtra());
     if (dayIndex === 1) secs = secs.concat(tuesday());
     if (dayIndex === 2) secs = secs.concat(wednesday());
+    if (dayIndex === 3) secs = secs.concat(thursday());
     return secs;
   }
   var SECS = {};
